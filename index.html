@@ -115,7 +115,7 @@ td.n{font-variant-numeric:tabular-nums}
 .sheet h2{margin:0 0 2px;color:var(--brand);font-size:20px}
 .toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:#15508a;color:#fff;padding:10px 18px;border-radius:8px;z-index:30;font-size:15px}
 .loginbox{max-width:440px;margin:0 auto}
-.demos{display:grid;gap:8px;margin-top:8px}
+.demos{display:grid;gap:8px;margin-top:8px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 .demoacc{display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:48px}
 .demoacc b{color:var(--brand)}
 .demo{font-size:12.5px;color:var(--mute);margin-top:12px}
@@ -144,7 +144,12 @@ const ROLES={
 };
 const DEF_CITIES=[{city:'عرعر',hospital:'مستشفى الولادة والأطفال بعرعر'},{city:'رفحاء',hospital:'مستشفى الولادة والأطفال برفحاء'},{city:'طريف',hospital:'مستشفى طريف العام'},{city:'العويقيلة',hospital:'مستشفى العويقيلة العام'},{city:'الشعبة',hospital:'مستشفى الشعبة العام'}];
 const DEF_LISTS={cities:DEF_CITIES,hospitals:DEF_CITIES.map(x=>x.hospital),dispensaries:['مستوصف تجريبي 1','مستوصف تجريبي 2','مستوصف تجريبي 3'],clinics:['عيادة الحمل عالي الخطورة']};
-const DEMO_ACCOUNTS=[['doc1','1234','المستوصف الخاص'],['care1','1234','الكير لينك'],['mgmt1','1234','الإدارة العليا']];
+const DEMO_ACCOUNTS=[
+  ['المستوصفات الخاصة',[['doc1','مستوصف تجريبي 1'],['doc2','مستوصف تجريبي 2'],['doc3','مستوصف تجريبي 3'],['doc4','مستوصف تجريبي 4'],['doc5','مستوصف تجريبي 5']]],
+  ['الكير لينك في المستشفيات',[['care1','ولادة عرعر'],['care2','ولادة رفحاء'],['care3','طريف العام'],['care4','العويقيلة العام'],['care5','الشعبة العام']]],
+  ['الإدارة',[['mgmt1','الإدارة العليا'],['admin','مدير النظام']]]
+];
+const DEMO_PIN='1234';
 const RISKS=['ارتفاع ضغط الحمل / تسمم الحمل','سكري الحمل أو سكري سابق','قيصرية سابقة','حمل متعدد','تأخر نمو الجنين','أمراض مزمنة (قلب، كلى، غدة)','سوابق ولادة مبكرة أو إجهاض متكرر','أخرى'];
 const BY={carelink:'الكير لينك',edu:'التثقيف الصحي'};
 const NOSHOW_REASONS=['مشكلة مواصلات','نسيت الموعد','الموعد غير مناسب','ظرف عائلي أو مرضي','رفضت المتابعة','لم يتم التواصل معها','أخرى'];
@@ -322,7 +327,7 @@ function loginHtml(){
   +'<div class="fld"><label for="lu">اسم المستخدم</label><input id="lu" autocomplete="username" autocapitalize="off" spellcheck="false" dir="ltr" style="text-align:right"></div>'
   +'<div class="fld"><label for="lp">الرمز السري</label><input id="lp" type="password" inputmode="numeric" autocomplete="current-password" dir="ltr" style="text-align:right"></div>'
   +'<div class="err" id="lerr" role="alert"></div><button class="btn wide" type="submit">دخول</button></form>'
-  +'<h2 class="sec">حسابات للتجربة</h2><div class="demos">'+DEMO_ACCOUNTS.map(a=>'<button class="demoacc" type="button" data-u="'+a[0]+'" data-p="'+a[1]+'"><span><b>'+esc(a[2])+'</b></span><span class="meta" dir="ltr">'+a[0]+' / '+a[1]+'</span></button>').join('')+'</div>'
+  +'<h2 class="sec">حسابات للتجربة</h2><p class="meta" style="margin:-4px 0 4px">اضغط على أي حساب للدخول مباشرة. الرمز السري لكل الحسابات: <b dir="ltr">'+DEMO_PIN+'</b></p>'+DEMO_ACCOUNTS.map(g=>'<h3 class="lg" style="margin:12px 0 0">'+esc(g[0])+'</h3><div class="demos">'+g[1].map(a=>'<button class="demoacc" type="button" data-u="'+a[0]+'" data-p="'+DEMO_PIN+'"><span><b>'+esc(a[1])+'</b></span><span class="meta" dir="ltr">'+a[0]+' / '+DEMO_PIN+'</span></button>').join('')+'</div>').join('')
   +'<p class="demo">نسخة تجريبية للتجربة فقط: لا تُدخل بيانات مريضات حقيقية. الحسابات ينشئها مدير النظام من «المستخدمون».</p></div></main>';
 }
 function bindLogin(){
