@@ -125,6 +125,13 @@ td.n{font-variant-numeric:tabular-nums}
 .comp .big{font-size:32px;font-weight:700;color:var(--brand);line-height:1}
 a{color:var(--brand)}
 [hidden]{display:none!important}
+button.kpi{text-align:right;cursor:pointer;font:inherit;color:inherit;display:block;width:100%;transition:border-color .15s,box-shadow .15s}
+button.kpi:hover{border-color:var(--blue);box-shadow:0 2px 10px rgba(21,80,138,.12)}
+button.kpi:focus-visible{outline:3px solid #2fa9e0;outline-offset:2px}
+button.kpi[aria-pressed=true]{border:2px solid var(--blue);background:var(--tint)}
+.kpi .more{font-size:12px;color:var(--blue);margin-top:6px}
+.drill{margin-top:14px;padding:14px;border:2px solid var(--blue);border-radius:12px;background:var(--card);scroll-margin-top:60px}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 .credit{text-align:center;font-size:12.5px;color:var(--mute);padding:16px max(16px,4vw) calc(20px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
 .credit b{color:var(--brand)}
 </style>
@@ -433,7 +440,7 @@ function noshowHtml(){
 }
 
 /* ---------- filters + all ---------- */
-let flt={period:'all',ent:'all',status:'all',q:''};
+let flt={period:'all',ent:'all',status:'all',q:''},drill=null,drillList=[];
 function filtersHtml(withStatus){
   const all=me.role==='host'||me.role==='mgmt';
   const ents=all?[['all','كل الجهات']].concat(lists.hospitals.map(h=>['h:'+h,h]),lists.dispensaries.map(d=>['d:'+d,d])):me.role==='carelink'?[['all','كل المستوصفات']].concat(lists.dispensaries.map(d=>['d:'+d,d])):[['all','كل المستشفيات']].concat(lists.hospitals.map(h=>['h:'+h,h]));
@@ -456,6 +463,10 @@ function bindFilters(){
   const on=(id,k)=>{const el=$('#'+id);if(el)el[id==='fq'?'oninput':'onchange']=()=>{flt[k]=el.value;const p=id==='fq'?el.selectionStart:null;render();if(id==='fq'){const n=$('#fq');n.focus();n.setSelectionRange(p,p)}}};
   on('fp','period');on('fe','ent');on('fs','status');on('fq','q');
   const c=$('#csv');if(c){if(!downloads)c.hidden=true;else c.onclick=()=>exportCsv(filtered(ws))}
+  document.querySelectorAll('[data-drill]').forEach(b=>b.onclick=()=>{drill=drill===b.dataset.drill?null:b.dataset.drill;render();const d=$('#drill');if(d)d.scrollIntoView({behavior:'smooth',block:'start'})});
+  const dx=$('#drillx');if(dx)dx.onclick=()=>{drill=null;render()};
+  const dc=$('#drillcsv');if(dc)dc.onclick=()=>exportCsv(drillList);
+  document.querySelectorAll('tr[data-ent]').forEach(t=>t.onclick=()=>{flt.ent=t.dataset.ent;render();window.scrollTo({top:0,behavior:'smooth'});toast('حُصرت التقارير على: '+t.dataset.ent.slice(2))});
 }
 function allHtml(){
   const s=filtered(true);
@@ -487,7 +498,12 @@ function repHtml(){
   const c48=cs.filter(x=>x.noshowAt&&x.at-x.noshowAt<=48*H).length,openNs=s.filter(r=>r.status==='noshow').length;
   const nsCases=s.filter(r=>nsCount(r)>0),recovered=nsCases.filter(r=>{const ap=apptsOf(r),i=ap.findIndex(a=>a.result==='noshow');return ap.slice(i+1).some(a=>a.result==='attended')}).length;
   const nc=s.filter(r=>r.nonCompliant).length;
-  const kpi=(v,l,sub,cl)=>'<div class="card kpi"><div class="v">'+v+'</div><div class="l">'+l+'</div>'+(sub?'<div class="s '+(cl||'')+'">'+sub+'</div>':'')+'</div>';
+  const late=r=>r.firstResponseAt?r.firstResponseAt-r.createdAt>24*H:(r.status==='new'&&Date.now()-r.createdAt>24*H);
+  const slow=r=>(r.contacts||[]).some(x=>x.noshowAt&&x.at-x.noshowAt>48*H)||(r.status==='noshow'&&Date.now()-r.noshowAt>48*H);
+  const rec=r=>{const ap=apptsOf(r),i=ap.findIndex(a=>a.result==='noshow');return i>=0&&ap.slice(i+1).some(a=>a.result==='attended')};
+  const D={sent:['كل الإحالات',s],late:['تأخر الرد أكثر من يوم عمل',s.filter(late)],first:['غابت عن الموعد الأول',first.filter(r=>apptsOf(r)[0].result==='noshow')],comp:['لها غياب واحد أو أكثر',nsCases],ns:['غابت وتنتظر التواصل',s.filter(r=>r.status==='noshow')],c48:['تأخر التواصل أكثر من 48 ساعة',s.filter(slow)],rec:['حضرت بعد الغياب',nsCases.filter(rec)],nc:['غير ملتزمات (أُغلقت)',s.filter(r=>r.nonCompliant)]};
+  let ki=0;const KEYS=['sent','late','first','comp','ns','c48','rec','nc'];
+  const kpi=(v,l,sub,cl)=>{const k=KEYS[ki++];return '<button type="button" class="card kpi" data-drill="'+k+'" aria-pressed="'+(drill===k)+'" title="اضغط لعرض الحالات"><div class="v">'+v+'</div><div class="l">'+l+'</div>'+(sub?'<div class="s '+(cl||'')+'">'+sub+'</div>':'')+'<div class="more">عرض الحالات ('+D[k][1].length+')</div></button>'};
   const r1=first.length?firstOk/first.length:null;
   let html=filtersHtml(false)+'<div class="kpis">'
    +kpi(n,'إحالات مُرسلة','مقبولة '+(n-rej-pend)+' · مردودة '+rej+' · بانتظار '+pend)
@@ -499,8 +515,9 @@ function repHtml(){
    +kpi(nsCases.length?recovered+' من '+nsCases.length:'—','حضرن بعد الغياب','استرجاع الغائبات')
    +kpi(nc,'غير ملتزمات (أُغلقت)','رفضت المتابعة أو تعذّر التواصل',nc?'no':'ok')
    +'</div>';
+  if(drill&&D[drill]){const [lbl,list]=D[drill];html+='<section id="drill" class="drill"><div class="row" style="align-items:center"><h2 class="sec" style="margin:0">'+esc(lbl)+' ('+list.length+')</h2><div class="acts" style="margin:0">'+(downloads&&list.length?'<button class="btn alt sm" type="button" id="drillcsv">تصدير هذه الحالات</button>':'')+'<button class="btn alt sm" type="button" id="drillx">إغلاق</button></div></div>'+(list.length?'<div class="grid two" style="margin-top:10px">'+list.map(r=>caseCard(r)).join('')+'</div>':'<div class="empty" style="margin-top:10px">لا توجد حالات.</div>')+'</section>';drillList=list}
   const groupBy=(key,names)=>names.map(nm=>{const g=s.filter(r=>r[key]===nm),cc=compliance(g);return {nm,sent:g.length,booked:g.filter(r=>apptsOf(r).length).length,att:cc.att,ns:cc.ns,rate:cc.rate}}).filter(x=>x.sent);
-  const tbl=(title,rows)=>rows.length?'<h2 class="sec">'+title+'</h2><div class="card scroll"><table><thead><tr><th>الجهة</th><th>إحالات</th><th>حُجزت</th><th>حضور</th><th>غياب</th><th>الالتزام</th><th></th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.nm)+'</td><td class="n">'+x.sent+'</td><td class="n">'+x.booked+'</td><td class="n">'+x.att+'</td><td class="n">'+x.ns+'</td><td class="n">'+(x.rate==null?'—':Math.round(x.rate*100)+'%')+'</td><td><div class="bar"><i style="width:'+(x.rate==null?0:Math.round(x.rate*100))+'%"></i></div></td></tr>').join('')+'</tbody></table></div>':'';
+  const tbl=(title,rows)=>rows.length?'<h2 class="sec">'+title+'</h2><div class="card scroll"><table><thead><tr><th>الجهة</th><th>إحالات</th><th>حُجزت</th><th>حضور</th><th>غياب</th><th>الالتزام</th><th></th></tr></thead><tbody>'+rows.map(x=>'<tr class="click" data-ent="'+esc((title==='حسب المستشفى'?'h:':'d:')+x.nm)+'" title="اضغط لحصر هذه الجهة"><td><u>'+esc(x.nm)+'</u></td><td class="n">'+x.sent+'</td><td class="n">'+x.booked+'</td><td class="n">'+x.att+'</td><td class="n">'+x.ns+'</td><td class="n">'+(x.rate==null?'—':Math.round(x.rate*100)+'%')+'</td><td><div class="bar"><i style="width:'+(x.rate==null?0:Math.round(x.rate*100))+'%"></i></div></td></tr>').join('')+'</tbody></table></div>':'';
   if(me.role!=='carelink')html+=tbl('حسب المستشفى',groupBy('hospital',lists.hospitals));
   html+=tbl('حسب المستوصف',groupBy('dispensary',lists.dispensaries));
   const byN=Array.from({length:Math.max(0,...s.map(r=>apptsOf(r).length))},(_,i)=>i).map(i=>{const a=s.map(r=>apptsOf(r)[i]).filter(Boolean);return {i,n:a.length,ok:a.filter(x=>x.result==='attended').length,no:a.filter(x=>x.result==='noshow').length}}).filter(x=>x.n);
