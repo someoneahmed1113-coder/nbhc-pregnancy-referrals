@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#15508a">
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/logo-color.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<title>منصة مسار الحمل عالي الخطورة</title>
+<style>
+/* VOICE work: a clinical referral tool for dispensary doctors, Care Link staff and cluster management
+   IDEA the official NBHC referral form and appointment card, made digital
+   PICTURE the case card with its dated appointment timeline and the written action after each no-show
+   COLOUR navy #15508A header, white ground, blue #1691D0 accents, green/amber/red status only
+   TYPE Janna LT bold + regular (brand), Tahoma fallback
+   LAYOUT phone first: header, tabs, one column of cards; at 900px+ cards go two columns */
+@font-face{font-family:"Janna LT";src:url("fonts/JannaLT-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Janna LT";src:url("fonts/JannaLT-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#f4fafd,#0c2440);--card:light-dark(#ffffff,#123459);--ink:light-dark(#1a1a1a,#f2f7fb);--mute:light-dark(#4a5a6a,#b9cde0);--navy:#15508a;--brand:light-dark(#15508a,#8fd0f2);--blue:#1691d0;--line:light-dark(#d6e9f5,#2a5683);--field:light-dark(#ffffff,#0f2c4d);--tint:light-dark(#eaf4fb,#1a4470);--good:light-dark(#2b6b2b,#8fdc8f);--goodbg:light-dark(#e6f4e6,#1d4a26);--warn:light-dark(#7a5600,#ffd479);--warnbg:light-dark(#fff3d6,#4a3a10);--bad:light-dark(#9e2a2a,#ffaaaa);--badbg:light-dark(#fdeeee,#4f1f24)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{color:var(--ink);font:16px/1.6 "Janna LT",Tahoma,"Segoe UI",sans-serif;margin:0;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header.top{position:relative;overflow:hidden;background:var(--navy);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 16px);padding-bottom:16px}
+header.top .wave{position:absolute;inset:auto 0 -40px 0;height:130px;background:url("img/wave-white.png") center/cover no-repeat;opacity:.2;pointer-events:none}
+.toprow{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.toprow img{height:38px;width:auto}
+.who{display:flex;align-items:center;gap:8px;font-size:13px}
+.who span{background:rgba(255,255,255,.14);padding:4px 10px;border-radius:6px}
+.ghost{background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:6px;padding:4px 12px;cursor:pointer;min-height:36px}
+h1{margin:14px 0 0;font-size:clamp(22px,4vw,30px);line-height:1.25;position:relative}
+.sub{margin:2px 0 0;color:#dceffa;font-size:13px;position:relative}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+nav.tabs button{flex-shrink:0;border:0;background:none;padding:12px 14px;min-height:48px;cursor:pointer;color:var(--mute);border-bottom:3px solid transparent;white-space:nowrap;font-size:15px}
+nav.tabs button[aria-selected=true]{color:var(--brand);border-bottom-color:var(--blue);font-weight:700}
+.count{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--tint);color:var(--brand);font-size:12px;margin-inline-start:4px}
+.count.bad{background:var(--badbg);color:var(--bad)}
+main{padding-block:16px 48px}
+.grid{display:grid;gap:12px}
+@media(min-width:900px){.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card.late{border-color:#e8a4a4}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.name{font-weight:700;color:var(--brand);font-size:17px}
+.meta{color:var(--mute);font-size:13px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{background:var(--tint);color:var(--brand);padding:2px 8px;border-radius:6px;font-size:12.5px}
+.pill{font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:6px;white-space:nowrap;display:inline-block}
+.p-new{background:var(--tint);color:var(--brand)}
+.p-good{background:var(--goodbg);color:var(--good)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-mute{background:var(--tint);color:var(--mute)}
+.tl{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+.tl li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:start;font-size:14px}
+.tl .dot{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--tint);color:var(--brand);margin-top:1px}
+.tl .dot.ok{background:#48ad48;color:#fff}.tl .dot.no{background:#d64545;color:#fff}
+.tl .c{background:var(--tint);border-radius:8px;padding:6px 10px}
+.tl .c.contact{background:transparent;border:1px dashed var(--line)}
+.tl b{color:var(--brand)}
+.tl .when{color:var(--mute);font-size:12.5px}
+.acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
+.btn{min-height:44px;border-radius:6px;border:1px solid var(--navy);background:var(--navy);color:#fff;padding:0 16px;font-weight:700;cursor:pointer;font-size:15px}
+.btn.alt{background:var(--card);color:var(--brand);border-color:var(--line)}
+.btn.good{background:var(--goodbg);color:var(--good);border-color:#48ad48}
+.btn.bad{background:var(--badbg);color:var(--bad);border-color:#d64545}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,nav.tabs button:focus-visible,.ghost:focus-visible,.demoacc:focus-visible{outline:3px solid #2fa9e0;outline-offset:2px}
+form.f{display:grid;gap:12px;max-width:560px}
+.fld{display:grid;gap:4px}
+.fld label,.lg{font-size:14px;font-weight:700;color:var(--brand)}
+.fld input,.fld select,.fld textarea{min-height:46px;border:1px solid var(--line);border-radius:6px;padding:8px 12px;background:var(--field);font-size:16px;width:100%}
+.fld textarea{min-height:70px}
+.hint{font-size:12.5px;color:var(--mute)}
+.two-f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.err{color:var(--bad);font-size:13.5px}
+.err:empty{display:none}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.check input{width:20px;height:20px;margin:2px 0 0;accent-color:#15508a;flex-shrink:0}
+.note{display:flex;gap:10px;background:var(--warnbg);color:var(--warn);border:1px solid #f2a900;border-radius:6px;padding:10px 12px;font-size:13.5px}
+.info{background:var(--tint);color:var(--brand);border-radius:6px;padding:10px 12px;font-size:13.5px}
+.alert{background:var(--badbg);color:var(--bad);border:1px solid #d64545;border-radius:6px;padding:8px 12px;font-size:13.5px;margin-bottom:12px}
+.opts{display:grid;gap:6px}
+.opts.inline{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 12px;border:1px solid var(--line);border-radius:6px;cursor:pointer;font-size:15px}
+.opt:has(input:checked){border:2px solid var(--blue);background:var(--tint)}
+.opt input{width:18px;height:18px;margin:0;accent-color:#15508a;flex-shrink:0}
+.empty{text-align:center;color:var(--mute);padding:36px 12px;border:1px dashed var(--line);border-radius:12px}
+.sec{font-size:17px;color:var(--brand);margin:18px 0 8px}
+.sec:first-child{margin-top:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi .v{font-size:28px;font-weight:700;color:var(--brand);line-height:1.2;white-space:nowrap}
+.kpi .l{font-size:13px;color:var(--mute)}
+.kpi .s{font-size:12.5px;margin-top:2px}
+.ok{color:var(--good)}.no{color:var(--bad)}.wa{color:var(--warn)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--mute);font-weight:400;font-size:13px}
+td.n{font-variant-numeric:tabular-nums}
+.bar{height:8px;background:var(--tint);border-radius:4px;min-width:60px}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--blue)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+.filters .fld{min-width:150px;flex:1}
+.hist{margin-top:10px;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:8px}
+.hist summary{cursor:pointer;min-height:32px}
+.hist li{margin:2px 0}
+.sheetbg{position:fixed;inset:0;background:rgba(12,36,64,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:16px 16px 0 0;padding:16px max(16px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px))}
+@media(min-width:700px){.sheetbg{align-items:center}.sheet{border-radius:16px}}
+.sheet h2{margin:0 0 2px;color:var(--brand);font-size:20px}
+.toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:#15508a;color:#fff;padding:10px 18px;border-radius:8px;z-index:30;font-size:15px}
+.loginbox{max-width:440px;margin:0 auto}
+.demos{display:grid;gap:8px;margin-top:8px}
+.demoacc{display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:48px}
+.demoacc b{color:var(--brand)}
+.demo{font-size:12.5px;color:var(--mute);margin-top:12px}
+.urow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.urow:last-child{border-bottom:0}
+.comp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
+.comp .big{font-size:32px;font-weight:700;color:var(--brand);line-height:1}
+a{color:var(--brand)}
+[hidden]{display:none!important}
+</style>
+
+</head>
+<body>
+<div id="app" dir="rtl"></div>
+
+<script>
+{
+const ROLES={
+  host:{t:'مدير النظام',d:'إدارة المستخدمين والجهات وكل الصلاحيات'},
+  dispensary:{t:'المستوصف الخاص',d:'إنشاء طلب الإحالة والاستعلام عن التزام المريضة',ent:'dispensaries',entL:'المستوصف'},
+  carelink:{t:'الكير لينك',d:'استقبال الطلب، الحجز، الحضور، وتجديد الموعد',ent:'hospitals',entL:'المستشفى'},
+  mgmt:{t:'الإدارة العليا',d:'التقارير ومؤشرات الأداء ومدى الالتزام والتصدير'}
+};
+const DEF_CITIES=[{city:'عرعر',hospital:'مستشفى الولادة والأطفال بعرعر'},{city:'رفحاء',hospital:'مستشفى الولادة والأطفال برفحاء'},{city:'طريف',hospital:'مستشفى طريف العام'},{city:'العويقيلة',hospital:'مستشفى العويقيلة العام'},{city:'الشعبة',hospital:'مستشفى الشعبة العام'}];
+const DEF_LISTS={cities:DEF_CITIES,hospitals:DEF_CITIES.map(x=>x.hospital),dispensaries:['مستوصف تجريبي 1','مستوصف تجريبي 2','مستوصف تجريبي 3'],clinics:['عيادة الحمل عالي الخطورة']};
+const DEMO_ACCOUNTS=[['doc1','1111','المستوصف الخاص'],['care1','2222','الكير لينك'],['mgmt1','3333','الإدارة العليا']];
+const RISKS=['ارتفاع ضغط الحمل / تسمم الحمل','سكري الحمل أو سكري سابق','قيصرية سابقة','حمل متعدد','تأخر نمو الجنين','أمراض مزمنة (قلب، كلى، غدة)','سوابق ولادة مبكرة أو إجهاض متكرر','أخرى'];
+const BY={carelink:'الكير لينك',edu:'التثقيف الصحي'};
+const NOSHOW_REASONS=['مشكلة مواصلات','نسيت الموعد','الموعد غير مناسب','ظرف عائلي أو مرضي','رفضت المتابعة','لم يتم التواصل معها','أخرى'];
+const OUTCOMES={rebook:'جُدّد الموعد',refused:'رفضت المتابعة (تُغلق)',unreach:'تعذّر التواصل (تُغلق وتظهر للإدارة)',notneeded:'لا تحتاج الموعد: ولدت، أو راجعت الطوارئ، أو انتقلت (تُغلق)'};
+const CLOSE={refused:'رفضت المتابعة',unreach:'تعذّر التواصل',notneeded:'لا تحتاج الموعد',done:'اكتملت المتابعة'};
+const REJECTS=['بيانات غير مكتملة أو خاطئة','الحالة ليست حمل عالي الخطورة','تحويل لمستشفى آخر','أخرى'];
+const H=3600e3;
+const SB_URL='https://vtjbsgvknnrxsqgycvzc.supabase.co',SB_KEY='sb_publishable_5fIbCYN_Ic0LLD4t4UISHg_NWGVSEsi',EMAIL_DOMAIN='@nbhc.test';
+const pw=p=>'nbhc#'+p+'#pw';
+let sb=null,db=null,assets=null,downloads=null,lists=DEF_LISTS,refs=[],users=[],loaded=false,me=null,tab=null,lkq='',usersUnsub=null;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const pad=n=>String(n).padStart(2,'0');
+const ymd=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const fmtTime=s=>{if(!s)return '';const[h,m]=s.split(':').map(Number);return (h%12||12)+':'+pad(m)+(h<12?' ص':' م')};
+const fdt=t=>t?ymd(t)+' '+fmtTime(hm(t)):'';
+const ago=t=>{const h=(Date.now()-t)/H;if(h<1)return 'منذ '+Math.max(1,Math.round(h*60))+' دقيقة';if(h<48)return 'منذ '+Math.round(h)+' ساعة';return 'منذ '+Math.round(h/24)+' يوم'};
+const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const pinHash=(u,p)=>sha(u.trim().toLowerCase()+':'+p.trim());
+function toast(m){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)}
+
+/* ---------- derived ---------- */
+const apptsOf=r=>Array.isArray(r.appts)?r.appts:[];
+const lastAppt=r=>apptsOf(r).slice(-1)[0]||null;
+const nsCount=r=>apptsOf(r).filter(a=>a.result==='noshow').length;
+const attCount=r=>apptsOf(r).filter(a=>a.result==='attended').length;
+function statusOf(r){
+  const n=apptsOf(r).length;
+  switch(r.status){
+    case 'new':{const h=(Date.now()-r.createdAt)/H;return h>24?['متأخر · '+Math.round(h)+' ساعة','p-bad']:['بانتظار الرد','p-new']}
+    case 'booked':return ['محجوز · الموعد '+n,'p-new'];
+    case 'attended':return ['حضرت الموعد '+n,'p-good'];
+    case 'noshow':return ['لم تحضر · بانتظار التواصل','p-bad'];
+    case 'closed':return ['مغلقة: '+(r.closeReason||''),r.nonCompliant?'p-bad':'p-mute'];
+    case 'rejected':return ['مردود','p-warn'];
+  }
+  return [r.status,'p-mute'];
+}
+function compliance(list){
+  const marked=list.flatMap(apptsOf).filter(a=>a.result),att=marked.filter(a=>a.result==='attended').length,ns=marked.length-att;
+  const nc=list.some(r=>r.nonCompliant);
+  let lbl,cls;
+  if(!marked.length){lbl='لا مواعيد مسجلة بعد';cls='p-mute'}
+  else if(nc||att/marked.length<.5){lbl='غير ملتزمة';cls='p-bad'}
+  else if(ns){lbl='التزام جزئي';cls='p-warn'}
+  else{lbl='ملتزمة';cls='p-good'}
+  return {marked:marked.length,att,ns,rate:marked.length?att/marked.length:null,lbl,cls};
+}
+
+/* ---------- case card ---------- */
+function tlHtml(r){
+  const ap=apptsOf(r),cs=Array.isArray(r.contacts)?r.contacts:[];
+  if(!ap.length)return '';
+  return '<ol class="tl">'+ap.map((a,i)=>{
+    const res=a.result==='attended'?['ok','✓','<span class="pill p-good">حضرت</span>']:a.result==='noshow'?['no','✕','<span class="pill p-bad">لم تحضر</span>']:['',i+1,'<span class="pill p-new">بانتظار الموعد</span>'];
+    const img=a.imgUrl&&String(a.imgUrl).startsWith('sb:')?' · <a href="#" data-img="'+esc(String(a.imgUrl).slice(3))+'">صورة الموعد</a>':'';
+    let li='<li><span class="dot '+res[0]+'" aria-hidden="true">'+res[1]+'</span><div class="c"><div class="row"><span>الموعد '+(i+1)+': <b>'+esc(a.date)+' · '+esc(fmtTime(a.time))+'</b>'+img+'</span>'+res[2]+'</div><div class="when">حُجز '+esc(fdt(a.bookedAt))+(a.bookedBy?' · '+esc(a.bookedBy):'')+(a.markedAt?' · سُجّلت النتيجة '+esc(fdt(a.markedAt)):'')+'</div>'+(a.note?'<div>ملاحظات: '+esc(a.note)+'</div>':'')+'</div></li>';
+    cs.filter(c=>c.apptN===i+1).forEach(c=>{li+='<li><span class="dot" aria-hidden="true">☎</span><div class="c contact"><div>تواصل <b>'+esc(BY[c.by]||c.by)+'</b> · '+esc(fdt(c.at))+'</div><div>السبب: '+esc(c.reason)+' · النتيجة: '+esc(OUTCOMES[c.outcome]||c.outcome)+'</div>'+(c.note?'<div>الإجراء: <b>'+esc(c.note)+'</b></div>':'')+'<div class="when">سجّله '+esc(c.staff||'')+' '+esc(fdt(c.recordedAt))+'</div></div></li>'});
+    return li;
+  }).join('')+'</ol>';
+}
+function histHtml(r){
+  const h=(r.history||[]).slice().reverse();
+  if(!h.length)return '';
+  return '<details class="hist"><summary>سجل الحالة ('+h.length+')</summary><ul>'+h.map(x=>'<li>'+esc(fdt(x.at))+' · '+esc(x.text)+(x.by?' · '+esc(x.by):'')+'</li>').join('')+'</ul></details>';
+}
+function caseCard(r,actions){
+  const [lbl,cls]=statusOf(r);
+  const late=r.status==='new'&&(Date.now()-r.createdAt)/H>24;
+  return '<article class="card'+(late?' late':'')+'"><div class="row"><div><div class="name">'+esc(r.patientName)+'</div><div class="meta">'+esc(r.dispensary)+(r.doctor?' · '+esc(r.doctor):'')+' ← '+esc(r.hospital)+'</div><div class="meta">هوية '+esc(r.nationalId)+' · جوال '+esc(r.phone)+' · '+esc(ago(r.createdAt))+'</div></div><span class="pill '+cls+'">'+esc(lbl)+'</span></div>'
+  +'<div class="chips"><span class="chip">'+esc(r.clinic||lists.clinics[0])+'</span><span class="chip">'+esc(r.risk)+'</span><span class="chip">'+esc(r.ga)+' أسبوع</span>'+(nsCount(r)?'<span class="chip">غياب '+nsCount(r)+'</span>':'')+(r.escalated?'<span class="chip">ظاهرة للإدارة</span>':'')+'</div>'
+  +(r.status==='rejected'?'<div class="info" style="margin-top:10px">سبب الرد: <b>'+esc(r.rejectReason)+'</b>'+(r.rejectNote?' · '+esc(r.rejectNote):'')+'</div>':'')
+  +tlHtml(r)+(actions?'<div class="acts">'+actions+'</div>':'')+histHtml(r)+'</article>';
+}
+
+/* ---------- data (Supabase) ---------- */
+const applyLists=d=>{const cities=Array.isArray(d.cities)&&d.cities.length?d.cities:(d.hospitals||[]).length?d.hospitals.map(h=>({city:(DEF_CITIES.find(x=>x.hospital===h)||{city:'أخرى'}).city,hospital:h})):DEF_CITIES;lists={cities,hospitals:cities.map(x=>x.hospital),dispensaries:d.dispensaries||DEF_LISTS.dispensaries,clinics:(d.clinics&&d.clinics.length)?d.clinics:DEF_LISTS.clinics}};
+let chan=null,reloadT=null;
+async function loadLists(){const {data}=await sb.from('config').select('doc').eq('id','lists').maybeSingle();if(data)applyLists(data.doc)}
+async function loadRefs(){const {data,error}=await sb.from('referrals').select('id,doc').order('created_at',{ascending:false});if(error){toast('تعذّر تحميل البيانات');return}refs=data.map(r=>({id:r.id,...r.doc}))}
+async function loadUsers(){if(!me||me.role!=='host')return;const {data}=await sb.from('profiles').select('*').order('created_at');users=data||[]}
+function rerender(){if(document.querySelector('.sheetbg'))return;if(tab==='new'){const pc=$('#pcity');if(pc){const cur=pc.value;pc.innerHTML='<option value="">اختر المدينة</option>'+[...new Set(lists.cities.map(x=>x.city))].map(x=>'<option'+(x===cur?' selected':'')+'>'+esc(x)+'</option>').join('')}return}if(tab==='ents')return;const y=window.scrollY;render();window.scrollTo(0,y)}
+function subscribe(){
+  if(chan){sb.removeChannel(chan);chan=null}
+  if(!me)return;
+  const later=fn=>{clearTimeout(reloadT);reloadT=setTimeout(async()=>{await fn();rerender()},300)};
+  chan=sb.channel('live').on('postgres_changes',{event:'*',schema:'public',table:'referrals'},()=>later(loadRefs))
+    .on('postgres_changes',{event:'*',schema:'public',table:'config'},()=>later(loadLists))
+    .on('postgres_changes',{event:'*',schema:'public',table:'profiles'},()=>later(loadUsers)).subscribe();
+}
+async function startSession(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){me=null;return}
+  const {data:p}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
+  if(!p||!p.active){await sb.auth.signOut();me=null;return}
+  me=p;
+  await Promise.all([loadLists(),loadRefs(),loadUsers()]);
+  subscribe();
+}
+async function boot(){
+  render();
+  try{sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}})}catch(e){sb=null}
+  db=sb;
+  if(!sb){loaded=true;render();return}
+  assets={upload:async file=>{const ext=(file.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'').slice(0,5);const path=me.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;const {error}=await sb.storage.from('appts').upload(path,file,{contentType:file.type||'image/jpeg'});if(error)throw error;return {url:'sb:'+path}}};
+  downloads={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}};
+  try{await startSession()}catch(e){toast('تعذّر الاتصال بالخادم')}
+  loaded=true;render();
+  document.addEventListener('click',async e=>{const a=e.target.closest('[data-img]');if(!a)return;e.preventDefault();const w=window.open('','_blank');const {data,error}=await sb.storage.from('appts').createSignedUrl(a.dataset.img,600);if(error||!data){if(w)w.close();toast('تعذّر فتح الصورة');return}if(w)w.location=data.signedUrl;else location.href=data.signedUrl});
+}
+function watchUsers(){}
+const stamp=text=>({at:Date.now(),text,by:me?me.name:''});
+async function save(id,patch,text){
+  const r=refs.find(x=>x.id===id);if(!r)return false;
+  const {id:_,...cur}=r;
+  const doc={...cur,...patch,history:(r.history||[]).concat(text?[stamp(text)]:[])};
+  const {error,data}=await sb.from('referrals').update({doc}).eq('id',id).select('id');
+  if(error||!data||!data.length){toast('لم يُحفظ التعديل، حاول مرة أخرى');return false}
+  Object.assign(r,doc);render();return true;
+}
+
+/* ---------- shell ---------- */
+function render(){
+  const app=$('#app');
+  if(!loaded&&!me){app.innerHTML=headerHtml('منصة مسار الحمل عالي الخطورة','ربط المستوصفات الخاصة بالكير لينك في مستشفيات التجمع',false)+'<main class="wrap"><div class="empty">جارٍ التحميل…</div></main>';return}
+  if(!db){app.innerHTML=headerHtml('منصة مسار الحمل عالي الخطورة','',false)+'<main class="wrap"><div class="alert">تعذّر تحميل المنصة. تأكد من الاتصال بالإنترنت ثم حدّث الصفحة.</div></main>';return}
+  if(!me){app.innerHTML=loginHtml();bindLogin();return}
+  const tabs=tabsFor();
+  if(!tabs.find(t=>t[0]===tab))tab=tabs[0][0];
+  app.innerHTML=headerHtml(titleFor(),me.name+(me.entity?' · '+me.entity:''),true)
+  +'<nav class="tabs" aria-label="الأقسام"><div class="wrap" role="tablist">'+tabs.map(t=>'<button role="tab" data-tab="'+t[0]+'" aria-selected="'+(t[0]===tab)+'">'+esc(t[1])+(t[2]!=null?'<span class="count'+(t[3]?' bad':'')+'">'+t[2]+'</span>':'')+'</button>').join('')+'</div></nav>'
+  +'<main class="wrap" id="view">'+(loaded?viewHtml():'<div class="empty">جارٍ التحميل…</div>')+'</main>';
+  $('#logout').onclick=async()=>{await sb.auth.signOut();me=null;refs=[];users=[];tab=null;subscribe();render()};
+  app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render();window.scrollTo(0,0)});
+  bindView();
+}
+function headerHtml(title,sub,user){
+  return '<header class="top"><div class="wave"></div><div class="wrap"><div class="toprow"><img src="img/logo-white.png" alt="تجمع الحدود الشمالية الصحي">'+(user?'<div class="who"><span>'+esc(ROLES[me.role].t)+'</span><button class="ghost" id="logout">خروج</button></div>':'')+'</div><h1>'+esc(title)+'</h1>'+(sub?'<p class="sub">'+esc(sub)+'</p>':'')+'</div></header>';
+}
+function scoped(){
+  if(me.role==='dispensary')return refs.filter(r=>r.dispensary===me.entity);
+  if(me.role==='carelink')return refs.filter(r=>r.hospital===me.entity);
+  return refs;
+}
+function tabsFor(){
+  const s=scoped();
+  if(me.role==='dispensary')return [['new','طلب جديد'],['mine','طلباتي',s.length],['lookup','استعلام بالهوية']];
+  if(me.role==='carelink'){
+    const nw=s.filter(r=>r.status==='new'),late=nw.some(r=>(Date.now()-r.createdAt)/H>24);
+    const today=ymd(Date.now()),due=s.filter(r=>r.status==='booked'&&lastAppt(r)&&lastAppt(r).date<=today).length+s.filter(r=>r.status==='attended').length;
+    return [['inbox','الوارد',nw.length,late],['appts','المواعيد',due],['noshow','بعد الغياب',s.filter(r=>r.status==='noshow').length,s.some(r=>r.status==='noshow')],['all','كل الحالات'],['lookup','استعلام بالهوية'],['rep','التقارير']];
+  }
+  const base=[['rep','التقارير والمؤشرات'],['all','كل الحالات',s.length],['lookup','استعلام بالهوية']];
+  return me.role==='host'?[['users','المستخدمون']].concat(base,[['ents','الجهات والعيادات']]):base;
+}
+function titleFor(){return {new:'طلب إحالة جديد',mine:'طلباتي',inbox:'الطلبات الواردة',appts:'المواعيد وتسجيل الحضور',noshow:'التواصل بعد الغياب',all:'كل الحالات',rep:'التقارير ومؤشرات الأداء',lookup:'الاستعلام عن التزام المريضة',users:'إدارة المستخدمين',ents:'الجهات والعيادات'}[tab]||''}
+function viewHtml(){return {new:newFormHtml,mine:mineHtml,inbox:inboxHtml,appts:apptsHtml,noshow:noshowHtml,all:allHtml,rep:repHtml,lookup:lookupHtml,users:usersHtml,ents:entsHtml}[tab]()}
+function bindView(){
+  const v=$('#view');if(!v)return;
+  if(tab==='new')bindNewForm();
+  if(tab==='rep'||tab==='all')bindFilters();
+  if(tab==='lookup')bindLookup();
+  if(tab==='users')bindUsers();
+  if(tab==='ents')bindEnts();
+  v.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>doAct(b.dataset.act,b.dataset.id));
+}
+
+/* ---------- login ---------- */
+function loginHtml(){
+  return headerHtml('منصة مسار الحمل عالي الخطورة','ربط المستوصفات الخاصة بالكير لينك في مستشفيات التجمع',false)
+  +'<main class="wrap"><div class="loginbox"><h2 class="sec">تسجيل الدخول</h2><form class="f" id="loginf" novalidate>'
+  +'<div class="fld"><label for="lu">اسم المستخدم</label><input id="lu" autocomplete="username" autocapitalize="off" spellcheck="false" dir="ltr" style="text-align:right"></div>'
+  +'<div class="fld"><label for="lp">الرمز السري</label><input id="lp" type="password" inputmode="numeric" autocomplete="current-password" dir="ltr" style="text-align:right"></div>'
+  +'<div class="err" id="lerr" role="alert"></div><button class="btn wide" type="submit">دخول</button></form>'
+  +'<h2 class="sec">حسابات للتجربة</h2><div class="demos">'+DEMO_ACCOUNTS.map(a=>'<button class="demoacc" type="button" data-u="'+a[0]+'" data-p="'+a[1]+'"><span><b>'+esc(a[2])+'</b></span><span class="meta" dir="ltr">'+a[0]+' / '+a[1]+'</span></button>').join('')+'</div>'
+  +'<p class="demo">نسخة تجريبية للتجربة فقط: لا تُدخل بيانات مريضات حقيقية. الحسابات ينشئها مدير النظام من «المستخدمون».</p></div></main>';
+}
+function bindLogin(){
+  const f=$('#loginf');
+  document.querySelectorAll('.demoacc').forEach(b=>b.onclick=()=>{$('#lu').value=b.dataset.u;$('#lp').value=b.dataset.p;f.requestSubmit()});
+  f.onsubmit=async e=>{
+    e.preventDefault();
+    const u=$('#lu').value.trim().toLowerCase(),p=$('#lp').value.trim(),btn=f.querySelector('button[type=submit]');
+    if(!u||!p){$('#lerr').textContent='أدخل اسم المستخدم والرمز';return}
+    btn.disabled=true;
+    try{
+      const {error}=await sb.auth.signInWithPassword({email:u+EMAIL_DOMAIN,password:pw(p)});
+      if(error){$('#lerr').textContent='اسم المستخدم أو الرمز غير صحيح';btn.disabled=false;return}
+      await startSession();
+      if(!me){$('#lerr').textContent='هذا الحساب معطّل. راجع مدير النظام';btn.disabled=false;return}
+      tab=null;render();window.scrollTo(0,0);
+    }catch(err){$('#lerr').textContent='تعذّر الدخول، حاول مرة أخرى';btn.disabled=false}
+  };
+}
+
+/* ---------- patient lookup ---------- */
+function patientSummary(list){
+  if(!list.length)return '<div class="info">لا يوجد سجل سابق لهذه الهوية في المنصة.</div>';
+  const c=compliance(list),open=list.find(r=>['new','booked','noshow','attended'].includes(r.status));
+  return '<div class="card"><div class="comp"><div class="big">'+(c.rate==null?'—':Math.round(c.rate*100)+'%')+'</div><div><div class="row"><b class="name">'+esc(list[0].patientName)+'</b><span class="pill '+c.cls+'">'+c.lbl+'</span></div><div class="meta">'+list.length+' إحالة · حضرت '+c.att+' من '+c.marked+' موعد · غياب '+c.ns+'</div>'+(open?'<div class="meta">إحالة مفتوحة الآن في '+esc(open.hospital)+': '+esc(statusOf(open)[0])+'</div>':'')+'</div></div></div>';
+}
+function lookupHtml(){
+  const ok=/^[12]\d{9}$/.test(lkq);
+  return '<form class="f" onsubmit="return false"><div class="fld"><label for="lk">رقم الهوية أو الإقامة</label><input id="lk" inputmode="numeric" maxlength="10" placeholder="10 أرقام" value="'+esc(lkq)+'"><span class="hint">تظهر النتيجة بمجرد إدخال الرقم كاملًا.</span></div></form><div id="lkres" style="margin-top:12px">'+'</div>';
+}
+async function fetchPatient(id){const {data,error}=await sb.rpc('lookup_patient',{nid:id});if(error)throw error;return (data||[]).map(r=>({id:r.id,...r.doc}))}
+async function lookupRes(id){
+  let list;try{list=await fetchPatient(id)}catch(e){return '<div class="alert">تعذّر الاستعلام، حاول مرة أخرى</div>'}
+  return patientSummary(list)+(list.length?'<h2 class="sec">الإحالات والمواعيد</h2><div class="grid two">'+list.map(r=>caseCard(r)).join('')+'</div>':'');
+}
+function bindLookup(){
+  const i=$('#lk');const run=async()=>{const q=lkq;if(!/^[12]\d{9}$/.test(q)){$('#lkres').innerHTML='';return}$('#lkres').innerHTML='<div class="empty">جارٍ البحث…</div>';const h=await lookupRes(q);if(lkq===q&&$('#lkres'))$('#lkres').innerHTML=h};
+  i.oninput=()=>{lkq=i.value.replace(/\D/g,'');if(i.value!==lkq)i.value=lkq;run()};run();
+}
+
+/* ---------- dispensary ---------- */
+function newFormHtml(){
+  const cl=lists.clinics;
+  return '<form class="f" id="nf" novalidate>'
+  +'<div class="fld"><label for="pid">رقم الهوية أو الإقامة</label><input id="pid" inputmode="numeric" maxlength="10" placeholder="10 أرقام"></div><div id="pidinfo"></div>'
+  +'<div class="fld"><label for="pname">اسم المريضة</label><input id="pname" placeholder="الاسم الثلاثي أو الرباعي"></div>'
+  +'<div class="fld"><label for="pphone">رقم الجوال</label><input id="pphone" inputmode="tel" maxlength="10" placeholder="05XXXXXXXX"></div>'
+  +'<div class="two-f"><div class="fld"><label for="prisk">سبب الخطورة</label><select id="prisk">'+RISKS.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></div><div class="fld"><label for="pga">عمر الحمل (أسبوع)</label><input id="pga" inputmode="numeric" maxlength="2" placeholder="مثال 28"></div></div>'
+  +'<div class="two-f"><div class="fld"><label for="pcity">المدينة</label><select id="pcity"><option value="">اختر المدينة</option>'+[...new Set(lists.cities.map(x=>x.city))].map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></div><div class="fld"><label for="phosp">المستشفى</label><select id="phosp" disabled><option value="">اختر المدينة أولًا</option></select></div></div>'
+  +(cl.length>1?'<div class="fld"><label for="pcl">العيادة</label><select id="pcl">'+cl.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></div>':'<div class="fld"><span class="lg">العيادة</span><span class="chip" style="justify-self:start;font-size:14px">'+esc(cl[0])+'</span></div>')
+  +'<div class="note" role="note"><span>حالة طارئة (نزيف، ضغط مرتفع مع أعراض، قلة حركة الجنين)؟ حوّلها للطوارئ مباشرة، لا عبر المنصة.</span></div>'
+  +'<div class="err" id="nferr" role="alert"></div><button class="btn wide" type="submit">إرسال الطلب</button></form>';
+}
+function bindNewForm(){
+  const f=$('#nf'),pid=$('#pid'),pc=$('#pcity'),ph=$('#phosp');
+  pc.onchange=()=>{const hs=lists.cities.filter(x=>x.city===pc.value).map(x=>x.hospital);ph.disabled=!hs.length;ph.innerHTML=hs.length?hs.map(x=>'<option>'+esc(x)+'</option>').join(''):'<option value="">اختر المدينة أولًا</option>'};
+  pid.oninput=async()=>{const v=pid.value.replace(/\D/g,'');if(v!==pid.value)pid.value=v;$('#pidinfo').innerHTML='';pid.dataset.dup='';if(!/^[12]\d{9}$/.test(v))return;let list=[];try{list=await fetchPatient(v)}catch(e){return}if(pid.value!==v||!list.length)return;$('#pidinfo').innerHTML=patientSummary(list);const open=list.find(r=>['new','booked','noshow','attended'].includes(r.status));if(open)pid.dataset.dup=open.hospital+'|'+open.dispensary;if(!$('#pname').value){$('#pname').value=list[0].patientName;$('#pphone').value=list[0].phone}};
+  f.onsubmit=async e=>{
+    e.preventDefault();
+    const v={nationalId:pid.value.trim(),patientName:$('#pname').value.trim(),phone:$('#pphone').value.trim(),risk:$('#prisk').value,ga:$('#pga').value.trim(),city:pc.value,hospital:ph.value,clinic:$('#pcl')?$('#pcl').value:lists.clinics[0]};
+    const errs=[];
+    if(!/^[12]\d{9}$/.test(v.nationalId))errs.push('رقم الهوية 10 أرقام ويبدأ بـ 1 أو 2');
+    if(v.patientName.split(/\s+/).length<2)errs.push('اكتب اسم المريضة الثلاثي');
+    if(!v.hospital)errs.push('اختر المدينة والمستشفى');
+    if(!/^05\d{8}$/.test(v.phone))errs.push('رقم الجوال يبدأ بـ 05 ومن 10 أرقام');
+    const ga=Number(v.ga);if(!(ga>=4&&ga<=42))errs.push('عمر الحمل بين 4 و42 أسبوعًا');
+    $('#nferr').textContent=errs.join(' · ');
+    if(errs.length)return;
+    const dup=pid.dataset.dup?pid.dataset.dup.split('|'):null;
+    if(dup&&!f.dataset.dupok){$('#nferr').textContent='للمريضة إحالة مفتوحة في '+dup[0]+' (أرسلها '+dup[1]+'). اضغط إرسال مرة أخرى للتأكيد.';f.dataset.dupok='1';return}
+    const b=f.querySelector('button[type=submit]');b.disabled=true;
+    try{const {error}=await sb.from('referrals').insert({doc:{...v,ga,dispensary:me.entity,doctor:me.name,createdBy:me.id,status:'new',createdAt:Date.now(),appts:[],contacts:[],history:[stamp('أُرسل الطلب من '+me.entity)]}});if(error)throw error;await loadRefs();toast('أُرسل الطلب إلى '+v.hospital);tab='mine';render()}
+    catch(err){b.disabled=false;toast(err&&err.code==='quota_exceeded'?'امتلأت قاعدة البيانات التجريبية':'لم يُرسل الطلب، حاول مرة أخرى')}
+  };
+}
+function mineHtml(){
+  const s=scoped();
+  if(!s.length)return '<div class="empty">لا توجد طلبات بعد. أنشئ أول طلب من «طلب جديد».</div>';
+  return '<div class="grid two">'+s.map(r=>caseCard(r)).join('')+'</div>';
+}
+
+/* ---------- care link ---------- */
+const B=(act,r,label,cls)=>'<button class="btn'+(cls?' '+cls:'')+'" data-act="'+act+'" data-id="'+esc(r.id)+'">'+label+'</button>';
+function inboxHtml(){
+  const s=scoped().filter(r=>r.status==='new').sort((a,b)=>a.createdAt-b.createdAt);
+  const late=s.filter(r=>(Date.now()-r.createdAt)/H>24).length;
+  if(!s.length)return '<div class="empty">لا توجد طلبات جديدة. كل الطلبات تم الرد عليها.</div>';
+  return (late?'<div class="alert" role="alert">'+late+' طلب تجاوز مهلة الرد (يوم عمل) ويظهر للإدارة.</div>':'')+'<div class="grid two">'+s.map(r=>caseCard(r,B('book',r,'حجز الموعد الأول')+B('reject',r,'رد الطلب','alt'))).join('')+'</div>';
+}
+function apptsHtml(){
+  const s=scoped().filter(r=>r.status==='booked'&&lastAppt(r)).sort((a,b)=>(lastAppt(a).date+lastAppt(a).time).localeCompare(lastAppt(b).date+lastAppt(b).time));
+  const today=ymd(Date.now());
+  const due=s.filter(r=>lastAppt(r).date<=today),later=s.filter(r=>lastAppt(r).date>today);
+  const att=scoped().filter(r=>r.status==='attended');
+  return '<h2 class="sec">اليوم وما قبله: سجّل الحضور ('+due.length+')</h2>'+(due.length?'<div class="grid two">'+due.map(r=>caseCard(r,B('att',r,'حضرت','good')+B('nos',r,'لم تحضر','bad')+B('book',r,'تأجيل الموعد','alt'))).join('')+'</div>':'<div class="empty">لا مواعيد تحتاج تسجيل حضور.</div>')
+  +'<h2 class="sec">حضرت: موعد متابعة أو إنهاء ('+att.length+')</h2>'+(att.length?'<div class="grid two">'+att.map(r=>caseCard(r,B('book',r,'موعد متابعة')+B('finish',r,'إنهاء المتابعة','alt'))).join('')+'</div>':'<div class="empty">لا حالات بانتظار قرار.</div>')
+  +'<h2 class="sec">مواعيد قادمة ('+later.length+')</h2>'+(later.length?'<div class="grid two">'+later.map(r=>caseCard(r,B('book',r,'تأجيل الموعد','alt'))).join('')+'</div>':'<div class="empty">لا مواعيد قادمة.</div>');
+}
+function noshowHtml(){
+  const s=scoped().filter(r=>r.status==='noshow').sort((a,b)=>a.noshowAt-b.noshowAt);
+  if(!s.length)return '<div class="empty">لا توجد حالات غياب بانتظار التواصل.</div>';
+  return '<div class="info" style="margin-bottom:12px">كل غياب يُسجَّل «لم تحضر». لا يُجدَّد الموعد إلا بعد أن يكتب الكير لينك الإجراء المتخذ وسبب الغياب ووقت التواصل، خلال 48 ساعة.</div><div class="grid two">'+s.map(r=>{const h=(Date.now()-r.noshowAt)/H;return caseCard(r,'<span class="pill '+(h>48?'p-bad':'p-warn')+'">'+(h>48?'تجاوز 48 ساعة':'متبقٍ '+Math.max(0,Math.round(48-h))+' ساعة')+'</span>'+B('contact',r,'كتابة الإجراء'))}).join('')+'</div>';
+}
+
+/* ---------- filters + all ---------- */
+let flt={period:'all',ent:'all',status:'all',q:''};
+function filtersHtml(withStatus){
+  const all=me.role==='host'||me.role==='mgmt';
+  const ents=all?[['all','كل الجهات']].concat(lists.hospitals.map(h=>['h:'+h,h]),lists.dispensaries.map(d=>['d:'+d,d])):me.role==='carelink'?[['all','كل المستوصفات']].concat(lists.dispensaries.map(d=>['d:'+d,d])):[['all','كل المستشفيات']].concat(lists.hospitals.map(h=>['h:'+h,h]));
+  const opt=(o,cur)=>'<option value="'+esc(o[0])+'"'+(cur===o[0]?' selected':'')+'>'+esc(o[1])+'</option>';
+  return '<div class="filters"><div class="fld"><label for="fp">الفترة</label><select id="fp">'+[['all','كل الفترات'],['7','آخر 7 أيام'],['30','آخر 30 يومًا'],['90','آخر 3 أشهر']].map(o=>opt(o,flt.period)).join('')+'</select></div>'
+  +'<div class="fld"><label for="fe">الجهة</label><select id="fe">'+ents.map(o=>opt(o,flt.ent)).join('')+'</select></div>'
+  +(withStatus?'<div class="fld"><label for="fs">الحالة</label><select id="fs">'+[['all','الكل'],['new','بانتظار الرد'],['booked','محجوز'],['attended','حضرت'],['noshow','لم تحضر'],['closed','مغلقة'],['rejected','مردود']].map(o=>opt(o,flt.status)).join('')+'</select></div><div class="fld"><label for="fq">بحث</label><input id="fq" value="'+esc(flt.q)+'" placeholder="الاسم أو الهوية"></div>':'')
+  +'<button class="btn alt" id="csv" type="button">تصدير Excel</button></div>';
+}
+function filtered(withStatus){
+  let s=scoped();
+  if(flt.period!=='all')s=s.filter(r=>Date.now()-r.createdAt<=Number(flt.period)*24*H);
+  if(flt.ent!=='all'){const k=flt.ent.slice(0,1),n=flt.ent.slice(2);s=s.filter(r=>k==='h'?r.hospital===n:r.dispensary===n)}
+  if(withStatus&&flt.status!=='all')s=s.filter(r=>r.status===flt.status);
+  if(withStatus&&flt.q)s=s.filter(r=>(r.patientName+' '+r.nationalId).includes(flt.q));
+  return s;
+}
+function bindFilters(){
+  const ws=tab==='all';
+  const on=(id,k)=>{const el=$('#'+id);if(el)el[id==='fq'?'oninput':'onchange']=()=>{flt[k]=el.value;const p=id==='fq'?el.selectionStart:null;render();if(id==='fq'){const n=$('#fq');n.focus();n.setSelectionRange(p,p)}}};
+  on('fp','period');on('fe','ent');on('fs','status');on('fq','q');
+  const c=$('#csv');if(c){if(!downloads)c.hidden=true;else c.onclick=()=>exportCsv(filtered(ws))}
+}
+function allHtml(){
+  const s=filtered(true);
+  return filtersHtml(true)+(s.length?'<div class="grid two">'+s.map(r=>caseCard(r)).join('')+'</div>':'<div class="empty">لا توجد حالات بهذه الفلاتر.</div>');
+}
+async function exportCsv(s){
+  const res={attended:'حضرت',noshow:'لم تحضر'};
+  const head=['الهوية','اسم المريضة','الجوال','المستوصف','الطبيب','المستشفى','العيادة','سبب الخطورة','عمر الحمل','الحالة','تاريخ الإحالة','أول رد'];
+  const M=Math.max(1,...s.map(r=>apptsOf(r).length));
+  for(let i=1;i<=M;i++)head.push('موعد '+i,'نتيجة '+i,'وقت التسجيل '+i);
+  head.push('مرات الغياب','مرات التواصل','آخر تواصل (الجهة)','آخر تواصل (الوقت)','آخر سبب غياب','سبب الإغلاق');
+  const rows=s.map(r=>{const ap=apptsOf(r),cs=r.contacts||[],lc=cs.slice(-1)[0];const row=[r.nationalId,r.patientName,r.phone,r.dispensary,r.doctor,r.hospital,r.clinic||'',r.risk,r.ga,statusOf(r)[0],fdt(r.createdAt),fdt(r.firstResponseAt)];
+    for(let i=0;i<M;i++){const a=ap[i];row.push(a?a.date+' '+a.time:'',a?res[a.result]||'بانتظار':'',a?fdt(a.markedAt):'')}
+    row.push(nsCount(r),cs.length,lc?BY[lc.by]:'',lc?fdt(lc.at):'',lc?lc.reason:'',r.closeReason||'');return row});
+  const q=x=>'"'+String(x??'').replace(/"/g,'""')+'"';
+  const csv='﻿'+head.map(q).join(',')+'\n'+rows.map(r=>r.map(q).join(',')).join('\n');
+  try{await downloads.save({filename:'referrals-report-'+ymd(Date.now())+'.csv',data:new Blob([csv],{type:'text/csv'})})}catch(e){if(e&&e.code!=='declined')toast('تعذّر التصدير')}
+}
+
+/* ---------- reports ---------- */
+function repHtml(){
+  const s=filtered(false),n=s.length;
+  const rej=s.filter(r=>r.status==='rejected').length,pend=s.filter(r=>r.status==='new').length;
+  const resp=s.filter(r=>r.firstResponseAt),in24=resp.filter(r=>r.firstResponseAt-r.createdAt<=24*H).length;
+  const avgH=resp.length?Math.round(resp.reduce((a,r)=>a+(r.firstResponseAt-r.createdAt),0)/resp.length/H):null;
+  const first=s.filter(r=>apptsOf(r)[0]&&apptsOf(r)[0].result),firstOk=first.filter(r=>apptsOf(r)[0].result==='attended').length;
+  const c=compliance(s);
+  const cs=s.flatMap(r=>(r.contacts||[]));
+  const c48=cs.filter(x=>x.noshowAt&&x.at-x.noshowAt<=48*H).length,openNs=s.filter(r=>r.status==='noshow').length;
+  const nsCases=s.filter(r=>nsCount(r)>0),recovered=nsCases.filter(r=>{const ap=apptsOf(r),i=ap.findIndex(a=>a.result==='noshow');return ap.slice(i+1).some(a=>a.result==='attended')}).length;
+  const nc=s.filter(r=>r.nonCompliant).length;
+  const kpi=(v,l,sub,cl)=>'<div class="card kpi"><div class="v">'+v+'</div><div class="l">'+l+'</div>'+(sub?'<div class="s '+(cl||'')+'">'+sub+'</div>':'')+'</div>';
+  const r1=first.length?firstOk/first.length:null;
+  let html=filtersHtml(false)+'<div class="kpis">'
+   +kpi(n,'إحالات مُرسلة','مقبولة '+(n-rej-pend)+' · مردودة '+rej+' · بانتظار '+pend)
+   +kpi(pct(in24,resp.length),'رد خلال يوم عمل',avgH!=null?'متوسط الرد '+avgH+' ساعة · الهدف 90%':'لا ردود بعد',resp.length&&in24/resp.length>=.9?'ok':'wa')
+   +kpi(r1==null?'—':Math.round(r1*100)+'%','الحضور في الموعد الأول',first.length+' موعدًا سُجّل · الهدف 85%',r1!=null&&r1>=.85?'ok':'wa')
+   +kpi(c.rate==null?'—':Math.round(c.rate*100)+'%','نسبة الالتزام بكل المواعيد','حضرت '+c.att+' من '+c.marked,c.rate!=null&&c.rate>=.85?'ok':'wa')
+   +kpi(c.ns,'مرات الغياب',openNs?openNs+' بلا تواصل حتى الآن':'كلها تم التواصل معها',openNs?'no':'ok')
+   +kpi(cs.length?c48+' من '+cs.length:'—','تواصل خلال 48 ساعة','الهدف 100%',cs.length&&c48===cs.length?'ok':'wa')
+   +kpi(nsCases.length?recovered+' من '+nsCases.length:'—','حضرن بعد الغياب','استرجاع الغائبات')
+   +kpi(nc,'غير ملتزمات (أُغلقت)','رفضت المتابعة أو تعذّر التواصل',nc?'no':'ok')
+   +'</div>';
+  const groupBy=(key,names)=>names.map(nm=>{const g=s.filter(r=>r[key]===nm),cc=compliance(g);return {nm,sent:g.length,booked:g.filter(r=>apptsOf(r).length).length,att:cc.att,ns:cc.ns,rate:cc.rate}}).filter(x=>x.sent);
+  const tbl=(title,rows)=>rows.length?'<h2 class="sec">'+title+'</h2><div class="card scroll"><table><thead><tr><th>الجهة</th><th>إحالات</th><th>حُجزت</th><th>حضور</th><th>غياب</th><th>الالتزام</th><th></th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.nm)+'</td><td class="n">'+x.sent+'</td><td class="n">'+x.booked+'</td><td class="n">'+x.att+'</td><td class="n">'+x.ns+'</td><td class="n">'+(x.rate==null?'—':Math.round(x.rate*100)+'%')+'</td><td><div class="bar"><i style="width:'+(x.rate==null?0:Math.round(x.rate*100))+'%"></i></div></td></tr>').join('')+'</tbody></table></div>':'';
+  if(me.role!=='carelink')html+=tbl('حسب المستشفى',groupBy('hospital',lists.hospitals));
+  html+=tbl('حسب المستوصف',groupBy('dispensary',lists.dispensaries));
+  const byN=Array.from({length:Math.max(0,...s.map(r=>apptsOf(r).length))},(_,i)=>i).map(i=>{const a=s.map(r=>apptsOf(r)[i]).filter(Boolean);return {i,n:a.length,ok:a.filter(x=>x.result==='attended').length,no:a.filter(x=>x.result==='noshow').length}}).filter(x=>x.n);
+  if(byN.length)html+='<h2 class="sec">حسب رقم الموعد</h2><div class="card scroll"><table><thead><tr><th>الموعد</th><th>محجوز</th><th>حضرت</th><th>لم تحضر</th></tr></thead><tbody>'+byN.map(x=>'<tr><td>الموعد '+(x.i+1)+'</td><td class="n">'+x.n+'</td><td class="n">'+x.ok+'</td><td class="n">'+x.no+'</td></tr>').join('')+'</tbody></table></div>';
+  const byWho=Object.entries(BY).map(([k,l])=>{const g=cs.filter(x=>x.by===k);return {l,n:g.length,reb:g.filter(x=>x.outcome==='rebook').length}}).filter(x=>x.n);
+  html+='<h2 class="sec">التواصل بعد الغياب</h2>'+(byWho.length?'<div class="card scroll"><table><thead><tr><th>الجهة المتواصلة</th><th>مرات التواصل</th><th>جُدّد الموعد</th></tr></thead><tbody>'+byWho.map(x=>'<tr><td>'+esc(x.l)+'</td><td class="n">'+x.n+'</td><td class="n">'+x.reb+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">لا تواصل مسجل في هذه الفترة.</div>');
+  const reasons={};cs.forEach(x=>{reasons[x.reason]=(reasons[x.reason]||0)+1});
+  const rs=Object.entries(reasons).sort((a,b)=>b[1]-a[1]);
+  if(rs.length)html+='<h2 class="sec">أسباب الغياب</h2><div class="card">'+rs.map(([k,v])=>'<div style="display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:8px;align-items:center;margin:6px 0"><div><div style="font-size:14px">'+esc(k)+'</div><div class="bar"><i style="width:'+Math.round(v/rs[0][1]*100)+'%"></i></div></div><b class="n" style="color:var(--brand)">'+v+'</b></div>').join('')+'</div>';
+  return html;
+}
+
+/* ---------- host: users ---------- */
+function usersHtml(){
+  const groups=['dispensary','carelink','mgmt','host'];
+  return '<div class="acts" style="margin-top:0;margin-bottom:12px"><button class="btn" id="adduser">إضافة مستخدم</button></div>'
+  +groups.map(g=>{const u=users.filter(x=>x.role===g).sort((a,b)=>(a.entity||'').localeCompare(b.entity||'')||a.name.localeCompare(b.name));
+    return '<h2 class="sec">'+esc(ROLES[g].t)+' ('+u.length+')</h2><p class="meta" style="margin:-6px 0 8px">'+esc(ROLES[g].d)+'</p>'+(u.length?'<div class="card">'+u.map(x=>'<div class="urow"><div><b style="color:var(--brand)">'+esc(x.name)+'</b> <span class="meta" dir="ltr">'+esc(x.username)+'</span>'+(x.entity?'<div class="meta">'+esc(x.entity)+'</div>':'')+'</div><div class="acts" style="margin:0">'+(x.active===false?'<span class="pill p-mute">معطّل</span>':'<span class="pill p-good">فعّال</span>')+(x.id!==me.id?'<button class="btn alt sm" data-u="tog" data-uid="'+esc(x.id)+'">'+(x.active===false?'تفعيل':'تعطيل')+'</button>':'')+'<button class="btn alt sm" data-u="pin" data-uid="'+esc(x.id)+'">تغيير الرمز</button></div></div>').join('')+'</div>':'<div class="empty">لا يوجد مستخدمون.</div>')}).join('');
+}
+function bindUsers(){
+  $('#adduser').onclick=userSheet;
+  document.querySelectorAll('[data-u]').forEach(b=>b.onclick=async()=>{
+    const u=users.find(x=>x.id===b.dataset.uid);if(!u)return;
+    if(b.dataset.u==='tog'){try{const {error}=await sb.from('profiles').update({active:u.active===false}).eq('id',u.id);if(error)throw error;await loadUsers();render();toast(u.active===false?'فُعّل الحساب':'عُطّل الحساب')}catch(e){toast('لم يُحفظ')}return}
+    sheet('<h2>تغيير الرمز</h2><p class="meta">'+esc(u.name)+' · '+esc(u.username)+'</p><div class="fld"><label for="np">الرمز الجديد (4 إلى 6 أرقام)</label><input id="np" inputmode="numeric" maxlength="6" dir="ltr" style="text-align:right"></div>',async(f,err)=>{const p=$('#np').value.trim();if(!/^\d{4,6}$/.test(p)){err('الرمز من 4 إلى 6 أرقام');return false}try{const {error}=await sb.rpc('admin_set_password',{p_user:u.id,p_password:pw(p)});if(error)throw error;toast('تغيّر الرمز. أبلغ المستخدم به');return true}catch(e){err('لم يُحفظ');return false}});
+  });
+}
+function userSheet(){
+  const bg=sheet('<h2>إضافة مستخدم</h2>'
+    +'<div class="fld"><span class="lg">المستوى</span><div class="opts">'+['dispensary','carelink','mgmt'].map((k,i)=>'<label class="opt"><input type="radio" name="ur" value="'+k+'"'+(i?'':' checked')+'><span><b>'+esc(ROLES[k].t)+'</b><br><span class="meta">'+esc(ROLES[k].d)+'</span></span></label>').join('')+'</div></div>'
+    +'<div class="fld" id="uentw"><label for="uent" id="uentl"></label><select id="uent"></select></div>'
+    +'<div class="fld"><label for="un">الاسم</label><input id="un" placeholder="مثال: د. الاسم"></div>'
+    +'<div class="two-f"><div class="fld"><label for="uu">اسم المستخدم</label><input id="uu" dir="ltr" autocapitalize="off" spellcheck="false" placeholder="بالإنجليزي" style="text-align:right"></div><div class="fld"><label for="up">الرمز السري</label><input id="up" inputmode="numeric" maxlength="6" dir="ltr" placeholder="4 إلى 6 أرقام" style="text-align:right"></div></div>',
+  async(f,err)=>{
+    const role=f.querySelector('[name=ur]:checked').value,ent=ROLES[role].ent?$('#uent').value:'',name=$('#un').value.trim(),username=$('#uu').value.trim().toLowerCase(),p=$('#up').value.trim();
+    if(name.length<3){err('اكتب الاسم');return false}
+    if(!/^[a-z0-9._-]{3,30}$/.test(username)){err('اسم المستخدم بالإنجليزي أو الأرقام، 3 أحرف على الأقل');return false}
+    if(users.some(x=>x.username===username)){err('اسم المستخدم مستخدم من قبل');return false}
+    if(!/^\d{4,6}$/.test(p)){err('الرمز من 4 إلى 6 أرقام');return false}
+    try{const {error}=await sb.rpc('admin_create_user',{p_username:username,p_password:pw(p),p_name:name,p_role:role,p_entity:ent});if(error)throw error;await loadUsers();render();toast('أُضيف '+name+'. أعطه اسم المستخدم والرمز');return true}catch(e){err('لم يُحفظ، حاول مرة أخرى');return false}
+  });
+  const sync=()=>{const role=bg.querySelector('[name=ur]:checked').value,R=ROLES[role];bg.querySelector('#uentw').hidden=!R.ent;if(R.ent){bg.querySelector('#uentl').textContent=R.entL;bg.querySelector('#uent').innerHTML=lists[R.ent].map(x=>'<option>'+esc(x)+'</option>').join('')}};
+  bg.querySelectorAll('[name=ur]').forEach(x=>x.onchange=sync);sync();
+}
+
+/* ---------- host: entities ---------- */
+function entsHtml(){
+  const ta=(id,l,arr,h)=>'<div class="fld"><label for="'+id+'">'+l+'</label><textarea id="'+id+'" rows="'+Math.max(3,arr.length+1)+'">'+esc(arr.join('\n'))+'</textarea><span class="hint">'+h+'</span></div>';
+  return '<form class="f" id="ef" novalidate><div class="info">اكتب كل جهة في سطر. تظهر القوائم مباشرة في نموذج الإحالة وعند إضافة المستخدمين.</div>'
+  +ta('eh','المدن والمستشفيات',lists.cities.map(x=>x.city+': '+x.hospital),'اكتب في كل سطر: المدينة: اسم المستشفى. الطبيب يختار المدينة فتظهر له مستشفياتها.')
+  +ta('ed','المستوصفات الخاصة',lists.dispensaries,'المستوصفات المرتبطة بالمنصة')
+  +ta('ec','العيادات',lists.clinics,'حاليًا عيادة واحدة. أضف عيادة في سطر جديد عند التوسع، وسيظهر اختيار العيادة للطبيب.')
+  +'<div class="note">تعديل اسم جهة لا يغيّر الحالات المسجلة باسمها القديم.</div><div class="err" id="eerr" role="alert"></div><button class="btn wide" type="submit">حفظ القوائم</button></form>';
+}
+function bindEnts(){
+  $('#ef').onsubmit=async e=>{
+    e.preventDefault();
+    const rd=id=>[...new Set($('#'+id).value.split('\n').map(x=>x.trim()).filter(Boolean))];
+    const lines=rd('eh'),bad=lines.filter(l=>!/^[^:]+:\s*\S/.test(l));
+    if(bad.length){$('#eerr').textContent='السطر «'+bad[0]+'» يحتاج صيغة المدينة: المستشفى';return}
+    const cities=lines.map(l=>{const i=l.indexOf(':');return {city:l.slice(0,i).trim(),hospital:l.slice(i+1).trim()}});
+    const nl={cities,hospitals:cities.map(x=>x.hospital),dispensaries:rd('ed'),clinics:rd('ec')};
+    if(!nl.hospitals.length||!nl.dispensaries.length||!nl.clinics.length){$('#eerr').textContent='كل قائمة تحتاج سطرًا واحدًا على الأقل';return}
+    try{const {error}=await sb.from('config').upsert({id:'lists',doc:nl,updated_at:new Date().toISOString()});if(error)throw error;lists=nl;toast('حُفظت القوائم');render()}catch(err){$('#eerr').textContent='لم تُحفظ، حاول مرة أخرى'}
+  };
+}
+
+/* ---------- sheets ---------- */
+function sheet(inner,onSubmit){
+  const bg=document.createElement('div');bg.className='sheetbg';
+  bg.innerHTML='<form class="sheet f" role="dialog" aria-modal="true" novalidate>'+inner+'<div class="err" id="sherr" role="alert"></div><div class="acts"><button class="btn" type="submit" style="flex:1">حفظ</button><button class="btn alt" type="button" id="shx">إلغاء</button></div></form>';
+  document.body.appendChild(bg);
+  const f=bg.querySelector('form'),close=()=>bg.remove();
+  bg.querySelector('#shx').onclick=close;
+  bg.onclick=e=>{if(e.target===bg)close()};
+  f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('[type=submit]');b.disabled=true;bg.querySelector('#sherr').textContent='';const ok=await onSubmit(f,m=>{bg.querySelector('#sherr').textContent=m});if(ok)close();else b.disabled=false};
+  setTimeout(()=>f.querySelector('input:not([type=radio]),select')?.focus(),30);
+  return bg;
+}
+function head(r,t){return '<h2>'+esc(t)+'</h2><p class="meta" style="margin:0 0 6px">'+esc(r.patientName)+' · '+esc(r.dispensary)+' · '+esc(r.risk)+' · '+esc(r.ga)+' أسبوع · جوال '+esc(r.phone)+'</p>'}
+function apptFields(d,t){
+  return '<div class="two-f"><div class="fld"><label for="ad">تاريخ الموعد</label><input type="date" id="ad" min="'+ymd(Date.now())+'" value="'+esc(d||ymd(Date.now()+24*H))+'"></div><div class="fld"><label for="at">الوقت</label><input type="time" id="at" value="'+esc(t||'09:00')+'"></div></div>';
+}
+const readAppt=err=>{const date=$('#ad').value,time=$('#at').value;if(!date||!time){err('أدخل تاريخ الموعد ووقته');return null}if(date<ymd(Date.now())){err('تاريخ الموعد لا يكون في الماضي');return null}return {date,time}};
+function doAct(act,id){
+  const r=refs.find(x=>x.id===id);if(!r)return;
+  const ap=apptsOf(r).map(a=>({...a})),n=ap.length;
+  if(act==='att'||act==='nos'){
+    const a=ap[n-1];a.result=act==='att'?'attended':'noshow';a.markedAt=Date.now();a.markedBy=me.name;
+    const patch=act==='att'?{status:'attended',appts:ap}:{status:'noshow',appts:ap,noshowAt:Date.now()};
+    save(id,patch,(act==='att'?'حضرت الموعد ':'لم تحضر الموعد ')+n+' ('+a.date+' '+fmtTime(a.time)+')').then(ok=>{if(!ok)return;if(act==='att')toast('سُجّل حضور '+r.patientName);else{toast('سُجّل الغياب: تواصل معها خلال 48 ساعة');tab='noshow';render()}});return;
+  }
+  if(act==='finish'){
+    sheet(head(r,'إنهاء المتابعة')+'<p>تُغلق الحالة كـ «اكتملت المتابعة» بعد '+n+' موعد. لا يمكن حجز مواعيد أخرى لهذه الإحالة.</p>',async()=>save(id,{status:'closed',closeReason:CLOSE.done,closedAt:Date.now()},'أُنهيت المتابعة'));return;
+  }
+  if(act==='book'){
+    const edit=r.status==='booked',cur=edit?ap[n-1]:null,num=edit?n:n+1,was=cur?cur.date+' '+fmtTime(cur.time):'';
+    sheet(head(r,edit?'تأجيل أو تعديل الموعد '+n:'حجز الموعد '+num)+'<p class="meta" style="margin:0">'+esc(r.clinic||lists.clinics[0])+' · '+esc(r.hospital)+'</p>'+apptFields(cur&&cur.date,cur&&cur.time)
+      +(assets?'<div class="fld"><label for="ai">صورة الموعد (اختياري)</label><input type="file" id="ai" accept="image/*"></div>':'')
+      +'<label class="check"><input type="checkbox" id="an"><span>تواصلتُ مع المريضة وأبلغتها بالموعد</span></label>'
+      +'<div class="fld"><label for="bn">ملاحظات (اختياري)</label><textarea id="bn" placeholder="مثال: طلبت موعدًا صباحيًا، أو تحتاج مرافقة">'+esc(cur&&cur.note||'')+'</textarea></div>',
+    async(f,err)=>{
+      const v=readAppt(err);if(!v)return false;
+      if(!$('#an').checked){err('أكّد إبلاغ المريضة بالموعد');return false}
+      let imgUrl=cur?cur.imgUrl||null:null;
+      const file=$('#ai')?.files?.[0];
+      if(file&&assets){try{imgUrl=(await assets.upload(file)).url}catch(e){err('تعذّر رفع الصورة، احفظ بدونها أو جرّب صورة أصغر');return false}}
+      const note=$('#bn').value.trim();
+      if(edit)ap[n-1]={...cur,...v,imgUrl,note,editedAt:Date.now(),postponed:(cur.postponed||0)+1};else ap.push({...v,imgUrl,note,bookedAt:Date.now(),bookedBy:me.name,result:null});
+      const ok=await save(id,{status:'booked',appts:ap,...(r.firstResponseAt?{}:{firstResponseAt:Date.now()})},(edit?'أُجّل الموعد '+n+' من '+was+' إلى ':'حُجز الموعد '+num+': ')+v.date+' '+fmtTime(v.time)+' وأُبلغت المريضة'+(note?' · ملاحظة: '+note:''));
+      if(ok)toast(edit?'أُجّل الموعد':'حُجز الموعد ويظهر للمستوصف');return ok;
+    });return;
+  }
+  if(act==='reject'){
+    sheet(head(r,'رد الطلب')+'<div class="fld"><span class="lg">السبب</span><div class="opts">'+REJECTS.map((x,i)=>'<label class="opt"><input type="radio" name="rj" value="'+esc(x)+'"'+(i?'':' checked')+'>'+esc(x)+'</label>').join('')+'</div></div><div class="fld"><label for="rn">ملاحظة للمستوصف</label><textarea id="rn"></textarea></div>',
+    async f=>{const reason=f.querySelector('[name=rj]:checked').value,note=$('#rn').value.trim();const ok=await save(id,{status:'rejected',rejectReason:reason,rejectNote:note,rejectedAt:Date.now(),...(r.firstResponseAt?{}:{firstResponseAt:Date.now()})},'رُدّ الطلب: '+reason);if(ok)toast('رُدّ الطلب ويظهر للمستوصف');return ok});return;
+  }
+  if(act==='contact'){
+    const now=new Date(),local=ymd(now)+'T'+hm(now);
+    const outs=Object.entries(OUTCOMES);
+    const bg=sheet(head(r,'إجراء الغياب: الموعد '+n)
+      +'<div class="fld"><span class="lg">من تواصل معها؟</span><div class="opts inline">'+Object.entries(BY).map(([k,l],i)=>'<label class="opt"><input type="radio" name="by" value="'+k+'"'+(i?'':' checked')+'>'+esc(l)+'</label>').join('')+'</div></div>'
+      +'<div class="fld"><label for="cat">وقت التواصل</label><input type="datetime-local" id="cat" value="'+local+'" max="'+local+'"></div>'
+      +'<div class="fld"><label for="rs">سبب عدم الحضور</label><select id="rs">'+NOSHOW_REASONS.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></div>'
+      +'<div class="fld"><label for="nt">الإجراء المتخذ (إلزامي)</label><textarea id="nt" placeholder="مثال: اتصلت بها ووضحت أهمية المتابعة، ووعدت بالحضور"></textarea></div>'
+      +'<div class="fld"><span class="lg">النتيجة</span><div class="opts">'+outs.map(([k,l],i)=>'<label class="opt"><input type="radio" name="oc" value="'+k+'"'+(i?'':' checked')+'>'+esc(l)+'</label>').join('')+'</div></div>'
+      +'<div id="rb"><p class="lg" style="margin:0">الموعد الجديد (رقم '+(n+1)+')</p>'+apptFields()+(assets?'<div class="fld" style="margin-top:10px"><label for="ai">صورة الموعد الجديد (اختياري)</label><input type="file" id="ai" accept="image/*"></div>':'')+'</div>',
+    async(f,err)=>{
+      const by=f.querySelector('[name=by]:checked').value,outcome=f.querySelector('[name=oc]:checked').value,reason=$('#rs').value,note=$('#nt').value.trim(),atv=$('#cat').value;
+      const at=atv?new Date(atv).getTime():NaN;
+      if(note.length<5){err('اكتب الإجراء المتخذ');return false}
+      if(!(at>0)){err('أدخل وقت التواصل');return false}
+      if(at>Date.now()+60e3){err('وقت التواصل لا يكون في المستقبل');return false}
+      const ns=ap[n-1];
+      const c={apptN:n,by,at,reason,outcome,note,noshowAt:ns.markedAt||r.noshowAt,staff:me.name,recordedAt:Date.now()};
+      const contacts=(r.contacts||[]).concat([c]);
+      let patch,msg;
+      if(outcome==='rebook'){const v=readAppt(err);if(!v)return false;let imgUrl=null;const file=$('#ai')?.files?.[0];if(file&&assets){try{imgUrl=(await assets.upload(file)).url}catch(e){err('تعذّر رفع الصورة، احفظ بدونها أو جرّب صورة أصغر');return false}}ap.push({...v,imgUrl,bookedAt:Date.now(),bookedBy:me.name,result:null});patch={status:'booked',appts:ap,contacts};msg='جُدّد الموعد '+(n+1)+': '+v.date+' '+fmtTime(v.time)}
+      else{const ncF=outcome!=='notneeded';patch={status:'closed',contacts,closedAt:Date.now(),closeReason:CLOSE[outcome],nonCompliant:ncF,escalated:outcome==='unreach'};msg='أُغلقت: '+patch.closeReason}
+      const ok=await save(id,patch,'تواصل '+BY[by]+' '+fdt(at)+' · '+reason+' · '+msg);
+      if(ok)toast(outcome==='rebook'?'سُجّل التواصل وجُدّد الموعد':'سُجّل التواصل وأُغلقت الحالة');return ok;
+    });
+    const sync=()=>{bg.querySelector('#rb').hidden=bg.querySelector('[name=oc]:checked').value!=='rebook'};
+    bg.querySelectorAll('[name=oc]').forEach(x=>x.onchange=sync);sync();
+  }
+}
+
+/* ---------- start ---------- */
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('.sheetbg')?.remove()});
+boot();
+}
+</script>
+
+</body>
+</html>
