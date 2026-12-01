@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/logo-color.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<title>منصة مسار الحمل عالي الخطورة</title>
+<title>منصة وصل</title>
 <style>
 /* VOICE work: a clinical referral tool for dispensary doctors, Care Link staff and cluster management
    IDEA the official NBHC referral form and appointment card, made digital
@@ -284,8 +284,8 @@ async function save(id,patch,text){
 /* ---------- shell ---------- */
 function render(){
   const app=$('#app');
-  if(!loaded&&!me){app.innerHTML=headerHtml('منصة مسار الحمل عالي الخطورة','ربط المستوصفات الخاصة بالكير لينك في مستشفيات التجمع',false)+'<main class="wrap"><div class="empty">جارٍ التحميل…</div></main>';return}
-  if(!db){app.innerHTML=headerHtml('منصة مسار الحمل عالي الخطورة','',false)+'<main class="wrap"><div class="alert">تعذّر تحميل المنصة. تأكد من الاتصال بالإنترنت ثم حدّث الصفحة.</div></main>';return}
+  if(!loaded&&!me){app.innerHTML=headerHtml('منصة وصل','توصل المستوصفات الخاصة بالكير لينك في مستشفيات تجمع الحدود الشمالية',false)+'<main class="wrap"><div class="empty">جارٍ التحميل…</div></main>';return}
+  if(!db){app.innerHTML=headerHtml('منصة وصل','',false)+'<main class="wrap"><div class="alert">تعذّر تحميل المنصة. تأكد من الاتصال بالإنترنت ثم حدّث الصفحة.</div></main>';return}
   if(!me){app.innerHTML=loginHtml();bindLogin();return}
   const tabs=tabsFor();
   if(!tabs.find(t=>t[0]===tab))tab=tabs[0][0];
@@ -329,7 +329,7 @@ function bindView(){
 
 /* ---------- login ---------- */
 function loginHtml(){
-  return headerHtml('منصة مسار الحمل عالي الخطورة','ربط المستوصفات الخاصة بالكير لينك في مستشفيات التجمع',false)
+  return headerHtml('منصة وصل','توصل المستوصفات الخاصة بالكير لينك في مستشفيات تجمع الحدود الشمالية',false)
   +'<main class="wrap"><div class="loginbox"><h2 class="sec">تسجيل الدخول</h2><form class="f" id="loginf" novalidate>'
   +'<div class="fld"><label for="lu">اسم المستخدم</label><input id="lu" autocomplete="username" autocapitalize="off" spellcheck="false" dir="ltr" style="text-align:right"></div>'
   +'<div class="fld"><label for="lp">الرمز السري</label><input id="lp" type="password" inputmode="numeric" autocomplete="current-password" dir="ltr" style="text-align:right"></div>'
