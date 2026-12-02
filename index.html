@@ -94,6 +94,7 @@ form.f{display:grid;gap:12px;max-width:560px}
 .fxs{border:1px solid var(--line);border-radius:8px;margin-top:8px;background:var(--card)}.fxs summary{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:46px;padding:4px 12px;cursor:pointer;font-weight:700;color:var(--brand)}.fxs .cnt.on{background:var(--blue);color:#fff;border-radius:10px;padding:0 8px;font-size:12.5px}
 .fxdone{padding:10px 12px;border-top:1px solid var(--line)}.fxdone .btn{width:100%}
 .fxi{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:start;padding:8px 12px;border-top:1px solid var(--line);font-size:14.5px;cursor:pointer}.fxi input{width:20px;height:20px;margin-top:2px}.fxi small{color:var(--mute)}.fxi .tags{display:flex;flex-direction:column;gap:3px;align-items:flex-end}
+.clscard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-radius:8px;padding:8px 10px;border:1px solid;margin-top:10px;font-size:12.5px}.clscard.red{background:var(--badbg);border-color:#d64545}.clscard.amb{background:var(--warnbg);border-color:#f2a900}.clscard.urgent{border-width:2px}.clscard b{display:block;font-size:16px;line-height:1.3}.clscard .lg{font-size:11.5px;display:block}.clscard .over{color:var(--bad);font-size:13px}
 .clsres{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-radius:8px;padding:10px 12px;border:1px solid}.clsres.red{background:var(--badbg);border-color:#d64545}.clsres.amb{background:var(--warnbg);border-color:#f2a900}.clsres b{display:block;font-size:18px}.clsres span:last-child{font-size:12.5px}.clsres .lg{font-size:12px}
 .alert.em{font-size:15px;padding:12px}
 .dob{display:grid;grid-template-columns:.8fr 1.4fr 1fr;gap:6px;margin-top:6px}
@@ -194,7 +195,7 @@ const FACTORS=[
 const FX={};FACTORS.forEach(([s,,items])=>items.forEach(([id,t,c])=>{FX[id]={id,t,s,l:c[0],u:c[1]||''}}));
 const AGE_FX={p2:[0,18],p3:[35,40],p13:[40,200]};
 const CLS={red:['أحمر','رعاية تخصصية (مركز متقدم)'],amber:['برتقالي','رعاية مساندة (مستشفى)']};
-const URG={urgent:['عاجل','موعد خلال 24 إلى 72 ساعة',72*3600e3],routine:['روتيني','موعد خلال أسبوعين',14*24*3600e3]};
+const URG={urgent:['عاجل','موعد خلال 48 ساعة',48*3600e3],routine:['روتيني','موعد خلال أسبوعين',14*24*3600e3]};
 function classify(ids,other){
   const fs=ids.map(id=>FX[id]).filter(Boolean);
   if(!fs.length&&!other)return null;
@@ -245,6 +246,12 @@ const riskTxt=r=>r.factors&&r.factors.length?r.factors.map(id=>FX[id]?FX[id].t:i
 const dlOf=r=>(r.createdAt||0)+URG[r.urg||'routine'][2];
 const apTs=a=>new Date(a.date+'T'+(a.time||'00:00')).getTime();
 function dlMet(r){if(r.status==='rejected')return null;const a=apptsOf(r)[0];if(a)return apTs(a)<=dlOf(r);if(r.status==='new')return Date.now()<=dlOf(r)?null:false;return null}
+function clsCard(r){
+  if(!r.cls)return '';
+  const u=URG[r.urg||'routine'],d=dlOf(r),open=r.status==='new',over=open&&Date.now()>d;
+  const left=open?(over?'<b class="over">تجاوز المهلة</b>':'متبقٍ '+((d-Date.now())/H>=48?Math.ceil((d-Date.now())/H/24)+' يوم':Math.max(1,Math.round((d-Date.now())/H))+' ساعة')):'';
+  return '<div class="clscard '+(r.cls==='red'?'red':'amb')+(r.urg==='urgent'?' urgent':'')+'"><div><span class="lg">التصنيف</span><b>'+CLS[r.cls][0]+'</b><span>'+(r.amber3?'تقييم استشاري لمرة واحدة':CLS[r.cls][1])+'</span></div><div><span class="lg">أولوية الحجز</span><b>'+u[0]+'</b><span>'+u[1]+'</span></div><div><span class="lg">الموعد قبل</span><b>'+esc(ymd(d))+'</b><span>'+left+'</span></div></div>';
+}
 function fxHtml(r){
   const ids=(r.factors||[]).filter(id=>FX[id]);if(!ids.length&&!r.otherRisk)return '';
   return '<details class="mini"><summary>عوامل الخطورة ('+(ids.length+(r.otherRisk?1:0))+')'+(r.amber3?' · 3 عوامل برتقالية فأكثر: تقييم استشاري لمرة واحدة':'')+'</summary><ul>'+ids.map(id=>'<li>'+esc(FX[id].t)+' '+tagHtml(FX[id])+'</li>').join('')+(r.otherRisk?'<li>أخرى: '+esc(r.otherRisk)+'</li>':'')+'</ul></details>';
@@ -333,8 +340,8 @@ function histHtml(r){
 function caseCard(r,actions){
   const [lbl,cls]=statusOf(r);
   const late=r.status==='new'&&(Date.now()-r.createdAt)/H>24;
-  return '<article class="card'+(late?' late':'')+'"><div class="row"><div><div class="name">'+esc(r.patientName)+'</div><div class="meta">'+esc(r.dispensary)+(r.doctor?' · '+esc(r.doctor):'')+' ← '+esc(r.hospital)+'</div><div class="meta">هوية '+esc(r.nationalId)+' · جوال '+esc(r.phone)+(r.nationality?' · '+esc(r.nationality):'')+(ageOf(r)!=null?' · '+ageOf(r)+' سنة':'')+' · '+esc(ago(r.createdAt))+'</div></div><span class="pill '+cls+'">'+esc(lbl)+'</span></div>'
-  +'<div class="chips"><span class="chip">'+esc(r.service||r.clinic||lists.clinics[0])+'</span>'+(r.cls?'<span class="chip '+(r.cls==='red'?'red':'amb')+'">'+CLS[r.cls][0]+(r.amber3?' · تقييم استشاري':'')+'</span><span class="chip'+(r.urg==='urgent'?' amb':'')+'">'+URG[r.urg||'routine'][0]+'</span>':'<span class="chip">'+esc(r.risk)+'</span>')+(r.facType?'<span class="chip">'+esc(r.facType)+'</span>':'')+(r.status==='new'?'<span class="chip'+(Date.now()>dlOf(r)?' red':'')+'">الموعد قبل '+esc(ymd(dlOf(r)))+'</span>':'')+'<span class="chip">'+esc(r.ga)+' أسبوع</span>'+(nsCount(r)?'<span class="chip">غياب '+nsCount(r)+'</span>':'')+(r.escalated?'<span class="chip">ظاهرة للإدارة</span>':'')+'</div>'
+  return '<article class="card'+(late?' late':'')+'"><div class="row"><div><div class="name">'+esc(r.patientName)+'</div><div class="meta">'+esc(r.dispensary)+(r.facType?' ('+esc(r.facType)+')':'')+(r.doctor?' · '+esc(r.doctor):'')+' ← '+esc(r.hospital)+'</div><div class="meta">هوية '+esc(r.nationalId)+' · جوال '+esc(r.phone)+(r.nationality?' · '+esc(r.nationality):'')+(ageOf(r)!=null?' · '+ageOf(r)+' سنة':'')+' · '+esc(ago(r.createdAt))+'</div></div><span class="pill '+cls+'">'+esc(lbl)+'</span></div>'
+  +clsCard(r)+'<div class="chips"><span class="chip">'+esc(r.service||r.clinic||lists.clinics[0])+'</span>'+(r.cls?'':'<span class="chip">'+esc(r.risk)+'</span>')+'<span class="chip">'+esc(r.ga)+' أسبوع</span>'+(nsCount(r)?'<span class="chip">غياب '+nsCount(r)+'</span>':'')+(r.escalated?'<span class="chip">ظاهرة للإدارة</span>':'')+'</div>'
   +(r.status==='rejected'?'<div class="info" style="margin-top:10px">سبب الرد: <b>'+esc(r.rejectReason)+'</b>'+(r.rejectNote?' · '+esc(r.rejectNote):'')+'</div>':'')
   +fxHtml(r)+filesHtml(r)+priorHtml(r)+tlHtml(r)+(actions?'<div class="acts">'+actions+'</div>':'')+histHtml(r)+'</article>';
 }
@@ -593,7 +600,8 @@ function inboxHtml(){
   const s=scoped().filter(r=>r.status==='new').sort((a,b)=>dlOf(a)-dlOf(b));
   const late=s.filter(r=>(Date.now()-r.createdAt)/H>24).length;
   if(!s.length)return '<div class="empty">لا توجد طلبات جديدة. كل الطلبات تم الرد عليها.</div>';
-  return (late?'<div class="alert" role="alert">'+late+' طلب تجاوز مهلة الرد (يوم عمل) ويظهر للإدارة.</div>':'')+'<div class="grid two">'+s.map(r=>caseCard(r,B('book',r,'حجز الموعد الأول')+B('prior',r,r.prior?'تعديل الملف السابق':'الملف السابق','alt')+B('reject',r,'رد الطلب','alt'))).join('')+'</div>';
+  const urgN=s.filter(r=>r.urg==='urgent').length;
+  return '<div class="info" style="margin-bottom:10px">الطلبات مرتبة حسب أولوية الحجز: الأقرب مهلة أولًا.'+(urgN?' <b>'+urgN+' عاجل</b> يحتاج موعدًا خلال 48 ساعة.':'')+'</div>'+(late?'<div class="alert" role="alert">'+late+' طلب تجاوز مهلة الرد (يوم عمل) ويظهر للإدارة.</div>':'')+'<div class="grid two">'+s.map(r=>caseCard(r,B('book',r,'حجز الموعد الأول')+B('prior',r,r.prior?'تعديل الملف السابق':'الملف السابق','alt')+B('reject',r,'رد الطلب','alt'))).join('')+'</div>';
 }
 function apptsHtml(){
   const s=scoped().filter(r=>r.status==='booked'&&lastAppt(r)).sort((a,b)=>(lastAppt(a).date+lastAppt(a).time).localeCompare(lastAppt(b).date+lastAppt(b).time));
@@ -680,7 +688,7 @@ function repHtml(){
   let html=filtersHtml(false)+'<div class="kpis">'
    +kpi(n,'إحالات مُرسلة','مقبولة '+(n-rej-pend)+' · مردودة '+rej+' · بانتظار '+pend)
    +kpi(pct(in24,resp.length),'رد خلال يوم عمل',avgH!=null?'متوسط الرد '+avgH+' ساعة · الهدف 90%':'لا ردود بعد',resp.length&&in24/resp.length>=.9?'ok':'wa')
-   +kpi(pct(dlOk,dlE.length),'موعد ضمن مهلة الأولوية','عاجل 72 ساعة · روتيني أسبوعان',dlE.length&&dlOk===dlE.length?'ok':'wa')
+   +kpi(pct(dlOk,dlE.length),'موعد ضمن مهلة الأولوية','عاجل 48 ساعة · روتيني أسبوعان',dlE.length&&dlOk===dlE.length?'ok':'wa')
    +kpi(r1==null?'—':Math.round(r1*100)+'%','الحضور في الموعد الأول',first.length+' موعدًا سُجّل · الهدف 85%',r1!=null&&r1>=.85?'ok':'wa')
    +kpi(c.rate==null?'—':Math.round(c.rate*100)+'%','نسبة الالتزام بكل المواعيد','حضرت '+c.att+' من '+c.marked,c.rate!=null&&c.rate>=.85?'ok':'wa')
    +kpi(c.ns,'مرات الغياب',openNs?openNs+' بلا تواصل حتى الآن':'كلها تم التواصل معها',openNs?'no':'ok')
@@ -724,23 +732,27 @@ function bindUsers(){
 function userSheet(){
   const bg=sheet('<h2>إضافة مستخدم</h2>'
     +'<div class="fld"><span class="lg">المستوى</span><div class="opts">'+['dispensary','carelink','mgmt'].map((k,i)=>'<label class="opt"><input type="radio" name="ur" value="'+k+'"'+(i?'':' checked')+'><span><b>'+esc(ROLES[k].t)+'</b><br><span class="meta">'+esc(ROLES[k].d)+'</span></span></label>').join('')+'</div></div>'
-    +'<div class="fld" id="uentw"><label for="uent" id="uentl"></label><select id="uent"></select></div>'
+    +'<div class="fld" id="uentw"><label for="uent" id="uentl"></label><select id="uent"></select><input id="uentnew" hidden placeholder="اسم المنشأة كما يظهر في التقارير" style="margin-top:6px"></div>'
     +'<div class="fld" id="uftw"><span class="lg">نوع المنشأة (إلزامي)</span><div class="opts inline three">'+FAC.map(x=>'<label class="opt"><input type="radio" name="uft" value="'+esc(x)+'">'+esc(x)+'</label>').join('')+'</div></div>'
     +'<div class="fld"><label for="un">الاسم</label><input id="un" placeholder="مثال: د. الاسم"></div>'
     +'<div class="two-f"><div class="fld"><label for="uu">اسم المستخدم</label><input id="uu" dir="ltr" autocapitalize="off" spellcheck="false" placeholder="بالإنجليزي" style="text-align:right"></div><div class="fld"><label for="up">الرمز السري</label><input id="up" inputmode="numeric" maxlength="6" dir="ltr" placeholder="4 إلى 6 أرقام" style="text-align:right"></div></div>',
   async(f,err)=>{
-    const role=f.querySelector('[name=ur]:checked').value,ent=ROLES[role].ent?$('#uent').value:'',name=$('#un').value.trim(),username=$('#uu').value.trim().toLowerCase(),p=$('#up').value.trim();
+    const role=f.querySelector('[name=ur]:checked').value;let ent=ROLES[role].ent?$('#uent').value:'';const isNew=ent==='__new';if(isNew)ent=$('#uentnew').value.trim().replace(/\s+/g,' ');
+    if(isNew&&ent.length<3){err('اكتب اسم المنشأة الجديدة');return false}
+    const name=$('#un').value.trim(),username=$('#uu').value.trim().toLowerCase(),p=$('#up').value.trim();
     if(name.length<3){err('اكتب الاسم');return false}
     if(!/^[a-z0-9._-]{3,30}$/.test(username)){err('اسم المستخدم بالإنجليزي أو الأرقام، 3 أحرف على الأقل');return false}
     if(users.some(x=>x.username===username)){err('اسم المستخدم مستخدم من قبل');return false}
     if(!/^\d{4,6}$/.test(p)){err('الرمز من 4 إلى 6 أرقام');return false}
     const ftEl=f.querySelector('[name=uft]:checked'),ft=ftEl?ftEl.value:'';
     if(role==='dispensary'&&!ft){err('اختر نوع المنشأة: خاص أو حكومي أو عسكري');return false}
-    try{const {error}=await sb.rpc('admin_create_user',{p_username:username,p_password:pw(p),p_name:name,p_role:role,p_entity:ent});if(error)throw error;
-      if(role==='dispensary'&&(lists.facTypes||{})[ent]!==ft){const nl={...lists,facTypes:{...(lists.facTypes||{}),[ent]:ft}};const {error:e2}=await sb.from('config').upsert({id:'lists',doc:nl,updated_at:new Date().toISOString()});if(!e2)lists=nl}await loadUsers();render();toast('أُضيف '+name+'. أعطه اسم المستخدم والرمز');return true}catch(e){err('لم يُحفظ، حاول مرة أخرى');return false}
+    try{
+      if(role==='dispensary'&&(isNew&&!lists.dispensaries.includes(ent)||(lists.facTypes||{})[ent]!==ft)){const nl={...lists,dispensaries:lists.dispensaries.includes(ent)?lists.dispensaries:lists.dispensaries.concat([ent]),facTypes:{...(lists.facTypes||{}),[ent]:ft}};const {error:e2}=await sb.from('config').upsert({id:'lists',doc:nl,updated_at:new Date().toISOString()});if(e2)throw e2;lists=nl}
+const {error}=await sb.rpc('admin_create_user',{p_username:username,p_password:pw(p),p_name:name,p_role:role,p_entity:ent});if(error)throw error;
+      await loadUsers();render();toast('أُضيف '+name+'. أعطه اسم المستخدم والرمز');return true}catch(e){err('لم يُحفظ، حاول مرة أخرى');return false}
   });
-  const ftSync=()=>{const e=bg.querySelector('#uent').value,t=(lists.facTypes||{})[e];bg.querySelectorAll('[name=uft]').forEach(x=>x.checked=x.value===t)};
-  const sync=()=>{const role=bg.querySelector('[name=ur]:checked').value,R=ROLES[role];bg.querySelector('#uentw').hidden=!R.ent;bg.querySelector('#uftw').hidden=role!=='dispensary';if(R.ent){bg.querySelector('#uentl').textContent=R.entL;bg.querySelector('#uent').innerHTML=lists[R.ent].map(x=>'<option>'+esc(x)+'</option>').join('')}ftSync()};
+  const ftSync=()=>{const e=bg.querySelector('#uent').value,t=(lists.facTypes||{})[e];bg.querySelector('#uentnew').hidden=e!=='__new';bg.querySelectorAll('[name=uft]').forEach(x=>x.checked=x.value===t)};
+  const sync=()=>{const role=bg.querySelector('[name=ur]:checked').value,R=ROLES[role];bg.querySelector('#uentw').hidden=!R.ent;bg.querySelector('#uftw').hidden=role!=='dispensary';if(R.ent){bg.querySelector('#uentl').textContent=R.entL;bg.querySelector('#uent').innerHTML=(role==='dispensary'?'<option value="__new">+ منشأة جديدة (اكتب اسمها)</option>':'')+lists[R.ent].map(x=>'<option'+(role==='dispensary'&&x===lists[R.ent][0]?' selected':'')+'>'+esc(x)+'</option>').join('')}ftSync()};
   bg.querySelector('#uent').onchange=ftSync;
   bg.querySelectorAll('[name=ur]').forEach(x=>x.onchange=sync);sync();
 }
