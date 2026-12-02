@@ -91,6 +91,7 @@ form.f{display:grid;gap:12px;max-width:560px}
 .chip.red{background:var(--badbg);color:var(--bad)}.chip.amb{background:var(--warnbg);color:var(--warn)}
 .tag{font-style:normal;font-size:11px;padding:0 6px;border-radius:4px;white-space:nowrap;margin-inline-start:4px}.tag.r{background:var(--badbg);color:var(--bad)}.tag.a{background:var(--warnbg);color:var(--warn)}.tag.u,.tag.e{background:var(--bad);color:#fff}
 .fxs{border:1px solid var(--line);border-radius:8px;margin-top:8px;background:var(--card)}.fxs summary{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:46px;padding:4px 12px;cursor:pointer;font-weight:700;color:var(--brand)}.fxs .cnt.on{background:var(--blue);color:#fff;border-radius:10px;padding:0 8px;font-size:12.5px}
+.fxdone{padding:10px 12px;border-top:1px solid var(--line)}.fxdone .btn{width:100%}
 .fxi{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:start;padding:8px 12px;border-top:1px solid var(--line);font-size:14.5px;cursor:pointer}.fxi input{width:20px;height:20px;margin-top:2px}.fxi small{color:var(--mute)}.fxi .tags{display:flex;flex-direction:column;gap:3px;align-items:flex-end}
 .clsres{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-radius:8px;padding:10px 12px;border:1px solid}.clsres.red{background:var(--badbg);border-color:#d64545}.clsres.amb{background:var(--warnbg);border-color:#f2a900}.clsres b{display:block;font-size:18px}.clsres span:last-child{font-size:12.5px}.clsres .lg{font-size:12px}
 .alert.em{font-size:15px;padding:12px}
@@ -496,7 +497,7 @@ function newFormHtml(){
   +'<div class="fld"><label for="pcl">العيادة</label><select id="pcl">'+CLINICS.map(c=>'<option>'+esc(c.n)+'</option>').join('')+'<option disabled>عيادات أخرى (قريبًا)</option></select></div>'
   +'<div class="fld"><span class="lg">نوع الحالة</span><div class="opts"><label class="opt"><input type="radio" name="svc" value="'+esc(CLINICS[0].svc[0])+'" checked>'+esc(CLINICS[0].svc[0])+'</label></div></div>'
   +'<div id="fxw"><div class="fld"><span class="lg">عوامل الخطورة: اختر كل ما ينطبق</span><span class="hint">افتح القسم واختر. التصنيف والأولوية يظهران تلقائيًا.</span>'
-  +FACTORS.map(([k,title,items])=>'<details class="fxs"><summary><span>'+esc(title)+'</span><span class="cnt" data-sec="'+k+'"></span></summary>'+items.map(([id])=>{const f=FX[id],ag=AGE_FX[id];return '<label class="fxi"><input type="checkbox" value="'+id+'"'+(ag?' disabled':'')+'><span>'+esc(f.t)+(ag?' <small>(تلقائي من تاريخ الميلاد)</small>':'')+'</span><span class="tags">'+tagHtml(f)+'</span></label>'}).join('')+'</details>').join('')
+  +FACTORS.map(([k,title,items])=>'<details class="fxs"><summary><span>'+esc(title)+'</span><span class="cnt" data-sec="'+k+'"></span></summary>'+items.map(([id])=>{const f=FX[id],ag=AGE_FX[id];return '<label class="fxi"><input type="checkbox" value="'+id+'"'+(ag?' disabled':'')+'><span>'+esc(f.t)+(ag?' <small>(تلقائي من تاريخ الميلاد)</small>':'')+'</span><span class="tags">'+tagHtml(f)+'</span></label>'}).join('')+'<div class="fxdone"><button class="btn sm" type="button">تم</button></div></details>').join('')
   +'</div><div class="fld"><label for="pother">سبب آخر غير موجود في القائمة (اختياري)</label><input id="pother" placeholder="اكتب التشخيص"></div>'
   +'<div class="fld"><label for="pga">عمر الحمل (أسبوع)</label><input id="pga" inputmode="numeric" maxlength="2" placeholder="مثال 28"></div>'
   +'<div id="clsbox" aria-live="polite"></div></div>'
@@ -532,6 +533,8 @@ function bindNewForm(){
   f.querySelectorAll('[name=cal]').forEach(x=>x.onchange=()=>{fillDob();upd()});
   [dd,dm,dy].forEach(x=>x.onchange=upd);
   f.querySelectorAll('#fxw input[type=checkbox]').forEach(x=>x.onchange=upd);
+  const secs=[...f.querySelectorAll('details.fxs')];
+  secs.forEach((d,i)=>d.querySelector('.fxdone button').onclick=()=>{d.open=false;const nx=secs[i+1];if(nx){nx.open=true;nx.scrollIntoView({behavior:'smooth',block:'start'})}else{$('#pother').scrollIntoView({behavior:'smooth',block:'center'})}});
   $('#pother').oninput=upd;
   const setNat=v=>{f.querySelector('[name=nat][value='+v+']').checked=true;pnat.hidden=v!=='x'};
   f.querySelectorAll('[name=nat]').forEach(x=>x.onchange=()=>{pnat.hidden=x.value!=='x';const want=x.value==='sa'?'h':'g';if(!dy.value&&cal()!==want){f.querySelector('[name=cal][value='+want+']').checked=true;fillDob()}});
