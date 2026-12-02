@@ -94,9 +94,9 @@ form.f{display:grid;gap:12px;max-width:560px}
 .fxs{border:1px solid var(--line);border-radius:8px;margin-top:8px;background:var(--card)}.fxs summary{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:46px;padding:4px 12px;cursor:pointer;font-weight:700;color:var(--brand)}.fxs .cnt.on{background:var(--blue);color:#fff;border-radius:10px;padding:0 8px;font-size:12.5px}
 .fxdone{padding:10px 12px;border-top:1px solid var(--line)}.fxdone .btn{width:100%}
 .fxi{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:start;padding:8px 12px;border-top:1px solid var(--line);font-size:14.5px;cursor:pointer}.fxi input{width:20px;height:20px;margin-top:2px}.fxi small{color:var(--mute)}.fxi .tags{display:flex;flex-direction:column;gap:3px;align-items:flex-end}
-.banner{margin:-4px -4px 12px;border-radius:8px;padding:10px 12px;line-height:1.5}.banner.red{background:#c62828;color:#fff}.banner.amb{background:#f2a900;color:#1a1a1a}.banner .b1{font-size:13px;font-weight:700;opacity:.95}.banner .b2{font-size:19px;font-weight:700}.banner .b3{font-size:14px}.banner .over{background:#fff;color:#c62828;border-radius:4px;padding:0 6px;font-size:13px}
+.banner{margin:-4px -4px 12px;border-radius:8px;padding:10px 12px;line-height:1.5}.banner.urg{background:#c62828;color:#fff}.banner.rout{background:#1691d0;color:#fff}.banner .lvl{display:inline-block;background:#fff;border-radius:4px;padding:0 6px;font-size:12px;margin-inline-end:4px}.banner .lvl.red{color:#c62828}.banner .lvl.amb{color:#a15c00}.banner .b1{font-size:13px;font-weight:700;opacity:.95}.banner .b2{font-size:19px;font-weight:700}.banner .b3{font-size:14px}.banner .over{background:#fff;color:#c62828;border-radius:4px;padding:0 6px;font-size:13px}
 .clscard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-radius:8px;padding:8px 10px;border:1px solid;margin-top:10px;font-size:12.5px}.clscard.red{background:var(--badbg);border-color:#d64545}.clscard.amb{background:var(--warnbg);border-color:#f2a900}.clscard.urgent{border-width:2px}.clscard b{display:block;font-size:16px;line-height:1.3}.clscard .lg{font-size:11.5px;display:block}.clscard .over{color:var(--bad);font-size:13px}
-.clsres{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-radius:8px;padding:10px 12px;border:1px solid}.clsres.red{background:var(--badbg);border-color:#d64545}.clsres.amb{background:var(--warnbg);border-color:#f2a900}.clsres b{display:block;font-size:18px}.clsres span:last-child{font-size:12.5px}.clsres .lg{font-size:12px}
+.clsres{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-radius:8px;padding:10px 12px;border:1px solid}.clsres.red{background:var(--badbg);border-color:#d64545}.clsres.amb{background:var(--warnbg);border-color:#f2a900}.clsres.blu{background:var(--tint);border-color:#1691d0}.clsres b{display:block;font-size:18px}.clsres span:last-child{font-size:12.5px}.clsres .lg{font-size:12px}
 .alert.em{font-size:15px;padding:12px}
 .dob{display:grid;grid-template-columns:.8fr 1.4fr 1fr;gap:6px;margin-top:6px}
 .flist{margin:4px 0 0;padding-inline-start:18px;font-size:13.5px}
@@ -251,7 +251,7 @@ function clsCard(r){
   if(!r.cls)return '';
   const u=URG[r.urg||'routine'],d=dlOf(r),open=r.status==='new',over=open&&Date.now()>d;
   const left=open?(over?'<b class="over">تجاوز المهلة</b>':'متبقٍ '+((d-Date.now())/H>=48?Math.ceil((d-Date.now())/H/24)+' يوم':Math.max(1,Math.round((d-Date.now())/H))+' ساعة')):'';
-  return '<div class="banner '+(r.cls==='red'?'red':'amb')+'" role="note"><div class="b1">'+CLS[r.cls][0]+' · '+(r.amber3?'تقييم استشاري لمرة واحدة':CLS[r.cls][1])+'</div><div class="b2">'+u[0]+': '+u[1]+'</div><div class="b3">احجز قبل <b>'+esc(ymd(d))+'</b>'+(left?' · '+left:'')+'</div></div>';
+  return '<div class="banner '+(r.urg==='urgent'?'urg':'rout')+'" role="note"><div class="b1"><span class="lvl '+(r.cls==='red'?'red':'amb')+'">مستوى الرعاية: '+CLS[r.cls][0]+'</span> '+(r.amber3?'تقييم استشاري لمرة واحدة':CLS[r.cls][1])+'</div><div class="b2">'+u[0]+': '+u[1]+'</div><div class="b3">احجز قبل <b>'+esc(ymd(d))+'</b>'+(left?' · '+left:'')+'</div></div>';
 }
 function fxHtml(r){
   const ids=(r.factors||[]).filter(id=>FX[id]);if(!ids.length&&!r.otherRisk)return '';
@@ -537,7 +537,7 @@ function bindNewForm(){
     if(!c){box.innerHTML='';sub.disabled=false;return}
     if(c.em){box.innerHTML='<div class="alert em" role="alert"><b>حالة طارئة: لا تُرسل عبر المنصة.</b><br>حوّل المريضة فورًا إلى طوارئ أقرب مستشفى، واتصل بالمستشفى قبل وصولها.</div>';sub.disabled=true;return}
     sub.disabled=false;
-    box.innerHTML='<div class="clsres '+(c.cls==='red'?'red':'amb')+'"><div><span class="lg">التصنيف</span><b>'+CLS[c.cls][0]+'</b><span>'+(c.amber3?'تقييم استشاري لمرة واحدة (3 عوامل برتقالية فأكثر)':CLS[c.cls][1])+'</span></div><div><span class="lg">الأولوية</span><b>'+URG[c.urg][0]+'</b><span>'+URG[c.urg][1]+'</span></div></div>';
+    box.innerHTML='<div class="clsres '+(c.urg==='urgent'?'red':'blu')+'"><div><span class="lg">مستوى الرعاية</span><b>'+CLS[c.cls][0]+'</b><span>'+(c.amber3?'تقييم استشاري لمرة واحدة (3 عوامل برتقالية فأكثر)':CLS[c.cls][1])+'</span></div><div><span class="lg">الأولوية</span><b>'+URG[c.urg][0]+'</b><span>'+URG[c.urg][1]+'</span></div></div>';
   };
   fillDob();
   f.querySelectorAll('[name=cal]').forEach(x=>x.onchange=()=>{fillDob();upd()});
@@ -702,7 +702,7 @@ function repHtml(){
   const tbl=(title,rows,pre)=>rows.length?'<h2 class="sec">'+title+'</h2><div class="card scroll"><table><thead><tr><th>الجهة</th><th>إحالات</th><th>حُجزت</th><th>حضور</th><th>غياب</th><th>الالتزام</th><th></th></tr></thead><tbody>'+rows.map(x=>(pre?'<tr class="click" data-ent="'+esc(pre+x.nm)+'" title="اضغط لحصر هذه الجهة"><td><u>'+esc(x.nm)+'</u></td>':'<tr><td>'+esc(x.lbl||x.nm)+'</td>')+'<td class="n">'+x.sent+'</td><td class="n">'+x.booked+'</td><td class="n">'+x.att+'</td><td class="n">'+x.ns+'</td><td class="n">'+(x.rate==null?'—':Math.round(x.rate*100)+'%')+'</td><td><div class="bar"><i style="width:'+(x.rate==null?0:Math.round(x.rate*100))+'%"></i></div></td></tr>').join('')+'</tbody></table></div>':'';
   if(me.role!=='carelink')html+=tbl('حسب المستشفى',groupBy('hospital',lists.hospitals),'h:');
   html+=tbl('حسب المستوصف',groupBy('dispensary',lists.dispensaries),'d:');
-  html+=tbl('حسب التصنيف',groupBy('cls',['red','amber']).map(x=>({...x,lbl:CLS[x.nm][0]+' · '+CLS[x.nm][1]})));
+  html+=tbl('حسب مستوى الرعاية',groupBy('cls',['red','amber']).map(x=>({...x,lbl:CLS[x.nm][0]+' · '+CLS[x.nm][1]})));
   html+=tbl('حسب الأولوية',groupBy('urg',['urgent','routine']).map(x=>({...x,lbl:URG[x.nm][0]+' · '+URG[x.nm][1]})));
   if(me.role!=='dispensary')html+=tbl('حسب نوع المنشأة',groupBy('facType',FAC));
   const byN=Array.from({length:Math.max(0,...s.map(r=>apptsOf(r).length))},(_,i)=>i).map(i=>{const a=s.map(r=>apptsOf(r)[i]).filter(Boolean);return {i,n:a.length,ok:a.filter(x=>x.result==='attended').length,no:a.filter(x=>x.result==='noshow').length}}).filter(x=>x.n);
