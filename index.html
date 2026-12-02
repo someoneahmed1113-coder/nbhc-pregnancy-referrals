@@ -36,6 +36,7 @@ h1{margin:14px 0 0;font-size:clamp(22px,4vw,30px);line-height:1.25;position:rela
 .sub{margin:2px 0 0;color:#dceffa;font-size:13px;position:relative}
 .brandh{font-size:clamp(28px,6vw,40px);letter-spacing:.5px}.brandh .en{font-family:inherit;font-weight:700;color:#2FA9E0;margin-inline-start:6px}
 .full{margin:0;color:#bfe3f5;font-size:13px;letter-spacing:.3px;position:relative;text-align:right}
+.full .ac{color:#2FA9E0;font-size:1.25em;font-weight:700}.wen .ac{color:var(--blue);font-size:1.15em;font-weight:700}
 .sub.en2{font-size:12px;opacity:.85;text-align:right}
 .lg2{display:flex;align-items:center;gap:10px;min-width:0}.btag{color:#fff;font-size:13px;white-space:nowrap;border-inline-start:1px solid rgba(255,255,255,.4);padding-inline-start:10px}.btag b{color:#2FA9E0;margin-inline-start:3px}
 .welcome{background:#eef7fc;border:1px solid #cfe6f4;border-radius:12px;padding:14px 14px 12px;margin:4px 0 14px}.welcome h2{margin:0 0 6px;font-size:18px;color:#15508A}.welcome p{margin:0 0 6px;font-size:14px;line-height:1.7}.welcome .now{color:#2c7a2c}.welcome .wen{font-size:12.5px;color:#4a5b6b;line-height:1.6;text-align:left;border-top:1px dashed #cfe6f4;padding-top:8px;margin-top:6px}
@@ -400,8 +401,9 @@ function render(){
   bindView();
 }
 const BRAND={ar:'نورا',en:'NORA',full:'Northern Outside Referral Access',tagAr:'منصة الإحالات من المنشآت خارج التجمعات إلى تجمع الحدود الشمالية الصحي',tagEn:'Referral Platform from Non-Cluster Facilities to Northern Borders Health Cluster'};
+const acro=t=>t.split(' ').map(w=>'<b class="ac">'+w[0]+'</b>'+w.slice(1)).join(' ');
 function brandHeader(){
-  return '<header class="top"><div class="wave"></div><div class="wrap"><div class="toprow"><img src="img/logo-white.png" alt="تجمع الحدود الشمالية الصحي"></div><h1 class="brandh">'+BRAND.ar+' <span class="en" dir="ltr">'+BRAND.en+'</span></h1><p class="full" dir="ltr">'+BRAND.full+'</p><p class="sub">'+BRAND.tagAr+'</p><p class="sub en2" dir="ltr">'+BRAND.tagEn+'</p></div></header>';
+  return '<header class="top"><div class="wave"></div><div class="wrap"><div class="toprow"><img src="img/logo-white.png" alt="تجمع الحدود الشمالية الصحي"></div><h1 class="brandh">'+BRAND.ar+' <span class="en" dir="ltr">'+BRAND.en+'</span></h1><p class="full" dir="ltr">'+acro(BRAND.full)+'</p><p class="sub">'+BRAND.tagAr+'</p><p class="sub en2" dir="ltr">'+BRAND.tagEn+'</p></div></header>';
 }
 function headerHtml(title,sub,user){
   return '<header class="top"><div class="wave"></div><div class="wrap"><div class="toprow"><div class="lg2"><img src="img/logo-white.png" alt="تجمع الحدود الشمالية الصحي"><span class="btag">'+BRAND.ar+' <b dir="ltr">'+BRAND.en+'</b></span></div>'+(user?'<div class="who"><span>'+esc(ROLES[me.role].t)+'</span><button class="ghost" id="logout">خروج</button></div>':'')+'</div><h1>'+esc(title)+'</h1>'+(sub?'<p class="sub">'+esc(sub)+'</p>':'')+'</div></header>';
@@ -437,7 +439,7 @@ function bindView(){
 /* ---------- login ---------- */
 function loginHtml(){
   return brandHeader()
-  +'<main class="wrap"><div class="loginbox"><div class="welcome"><h2>مرحباً بك في منصة نورا (NORA)</h2><p>البوابة الموحدة لاستقبال وإدارة الإحالات الطبية الواردة من المنشآت الصحية خارج التجمعات إلى منشآت تجمع الحدود الشمالية الصحي.</p><p class="now">متاح حالياً: إحالات <b>الحمل عالي الخطورة</b>، والمنصة مهيأة لإضافة تخصصات أخرى.</p><div dir="ltr" class="wen"><b>Welcome to NORA</b><br>Northern Outside Referral Access — The unified portal for managing referrals from non-cluster healthcare facilities to the Northern Borders Health Cluster.</div></div><h2 class="sec">تسجيل الدخول</h2><form class="f" id="loginf" novalidate>'
+  +'<main class="wrap"><div class="loginbox"><div class="welcome"><h2>مرحباً بك في منصة نورا (NORA)</h2><p>البوابة الموحدة لاستقبال وإدارة الإحالات الطبية الواردة من المنشآت الصحية خارج التجمعات إلى منشآت تجمع الحدود الشمالية الصحي.</p><p class="now">متاح حالياً: إحالات <b>الحمل عالي الخطورة</b>، والمنصة مهيأة لإضافة تخصصات أخرى.</p><div dir="ltr" class="wen"><b>Welcome to NORA</b><br>'+acro(BRAND.full)+' — The unified portal for managing referrals from non-cluster healthcare facilities to the Northern Borders Health Cluster.</div></div><h2 class="sec">تسجيل الدخول</h2><form class="f" id="loginf" novalidate>'
   +'<div class="fld"><label for="lu">اسم المستخدم</label><input id="lu" autocomplete="username" autocapitalize="off" spellcheck="false" dir="ltr" style="text-align:right"></div>'
   +'<div class="fld"><label for="lp">الرمز السري</label><input id="lp" type="password" inputmode="numeric" autocomplete="current-password" dir="ltr" style="text-align:right"></div>'
   +'<div class="err" id="lerr" role="alert"></div><button class="btn wide" type="submit">دخول</button></form>'
