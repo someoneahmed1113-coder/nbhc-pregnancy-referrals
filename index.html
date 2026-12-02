@@ -94,6 +94,7 @@ form.f{display:grid;gap:12px;max-width:560px}
 .fxs{border:1px solid var(--line);border-radius:8px;margin-top:8px;background:var(--card)}.fxs summary{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:46px;padding:4px 12px;cursor:pointer;font-weight:700;color:var(--brand)}.fxs .cnt.on{background:var(--blue);color:#fff;border-radius:10px;padding:0 8px;font-size:12.5px}
 .fxdone{padding:10px 12px;border-top:1px solid var(--line)}.fxdone .btn{width:100%}
 .fxi{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:start;padding:8px 12px;border-top:1px solid var(--line);font-size:14.5px;cursor:pointer}.fxi input{width:20px;height:20px;margin-top:2px}.fxi small{color:var(--mute)}.fxi .tags{display:flex;flex-direction:column;gap:3px;align-items:flex-end}
+.card.isnew{border:2px solid var(--blue)}.newupd{background:var(--tint);color:var(--brand);border-radius:6px;padding:8px 10px;margin:-4px -4px 10px;font-size:13.5px}
 .banner{margin:-4px -4px 12px;border-radius:8px;padding:10px 12px;line-height:1.5}.banner.urg{background:#c62828;color:#fff}.banner.rout{background:#1691d0;color:#fff}.banner .lvl{display:inline-block;background:#fff;border-radius:4px;padding:0 6px;font-size:12px;margin-inline-end:4px}.banner .lvl.red{color:#c62828}.banner .lvl.amb{color:#a15c00}.banner .b1{font-size:13px;font-weight:700;opacity:.95}.banner .b2{font-size:19px;font-weight:700}.banner .b3{font-size:14px}.banner .over{background:#fff;color:#c62828;border-radius:4px;padding:0 6px;font-size:13px}
 .clscard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-radius:8px;padding:8px 10px;border:1px solid;margin-top:10px;font-size:12.5px}.clscard.red{background:var(--badbg);border-color:#d64545}.clscard.amb{background:var(--warnbg);border-color:#f2a900}.clscard.urgent{border-width:2px}.clscard b{display:block;font-size:16px;line-height:1.3}.clscard .lg{font-size:11.5px;display:block}.clscard .over{color:var(--bad);font-size:13px}
 .clsres{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-radius:8px;padding:10px 12px;border:1px solid}.clsres.red{background:var(--badbg);border-color:#d64545}.clsres.amb{background:var(--warnbg);border-color:#f2a900}.clsres.blu{background:var(--tint);border-color:#1691d0}.clsres b{display:block;font-size:18px}.clsres span:last-child{font-size:12.5px}.clsres .lg{font-size:12px}
@@ -387,7 +388,7 @@ const stamp=text=>({at:Date.now(),text,by:me?me.name:''});
 async function save(id,patch,text){
   const r=refs.find(x=>x.id===id);if(!r)return false;
   const {id:_,...cur}=r;
-  const doc={...cur,...patch,history:(r.history||[]).concat(text?[stamp(text)]:[])};
+  const doc={...cur,...patch,...(me.role!=='dispensary'?{updAt:Date.now(),updBy:me.role}:{}),history:(r.history||[]).concat(text?[stamp(text)]:[])};
   const {error,data}=await sb.from('referrals').update({doc}).eq('id',id).select('id');
   if(error||!data||!data.length){toast('لم يُحفظ التعديل، حاول مرة أخرى');return false}
   Object.assign(r,doc);render();return true;
@@ -423,7 +424,7 @@ function scoped(){
 }
 function tabsFor(){
   const s=scoped();
-  if(me.role==='dispensary')return [['new','طلب جديد'],['mine','طلباتي',s.length],['lookup','استعلام بالهوية']];
+  if(me.role==='dispensary')return [['new','طلب جديد'],['mine','طلباتي',s.filter(unseen).length||s.length,s.some(unseen)],['lookup','استعلام بالهوية']];
   if(me.role==='carelink'){
     const nw=s.filter(r=>r.status==='new'),late=nw.some(r=>(Date.now()-r.createdAt)/H>24);
     const today=ymd(Date.now()),due=s.filter(r=>r.status==='booked'&&lastAppt(r)&&lastAppt(r).date<=today).length+s.filter(r=>r.status==='attended').length;
@@ -589,10 +590,16 @@ function bindNewForm(){
     }catch(err){btn.disabled=false;btn.textContent='إرسال الطلب';toast(err&&err.code==='quota_exceeded'?'امتلأت قاعدة البيانات التجريبية':'لم يُرسل الطلب، حاول مرة أخرى')}
   };
 }
+const seenKey=()=>'nora-seen-'+(me&&me.id);
+const seenMap=()=>store.get(seenKey())||{};
+const unseen=r=>r.updAt&&r.updAt>(seenMap()[r.id]||r.createdAt||0);
 function mineHtml(){
   const s=scoped();
   if(!s.length)return '<div class="empty">لا توجد طلبات بعد. أنشئ أول طلب من «طلب جديد».</div>';
-  return '<div class="grid two">'+s.map(r=>caseCard(r)).join('')+'</div>';
+  const nw=s.filter(unseen),rest=s.filter(r=>!unseen(r));
+  const m=seenMap();s.forEach(r=>{if(r.updAt)m[r.id]=r.updAt});store.set(seenKey(),m);
+  const upd=r=>{const h=(r.history||[]).slice(-1)[0];return '<div class="newupd" role="status"><b>تحديث جديد من الكير لينك</b>'+(h?'<div>'+esc(h.text)+' · '+esc(fdt(h.at))+'</div>':'')+'</div>'};
+  return (nw.length?'<h2 class="sec">تحديثات جديدة ('+nw.length+')</h2><div class="grid two">'+nw.map(r=>caseCard(r).replace('<article class="card','<article class="card isnew').replace(/(<article[^>]*>)/,'$1'+upd(r))).join('')+'</div><h2 class="sec">كل الطلبات</h2>':'')+'<div class="grid two">'+rest.map(r=>caseCard(r)).join('')+'</div>';
 }
 
 /* ---------- care link ---------- */
@@ -783,7 +790,7 @@ function bindEnts(){
 /* ---------- sheets ---------- */
 function sheet(inner,onSubmit){
   const bg=document.createElement('div');bg.className='sheetbg';
-  bg.innerHTML='<form class="sheet f" role="dialog" aria-modal="true" novalidate>'+inner+'<div class="err" id="sherr" role="alert"></div><div class="acts"><button class="btn" type="submit" style="flex:1">حفظ</button><button class="btn alt" type="button" id="shx">إلغاء</button></div></form>';
+  bg.innerHTML='<form class="sheet f" role="dialog" aria-modal="true" novalidate>'+inner+'<div class="err" id="sherr" role="alert"></div><div class="acts"><button class="btn" type="submit" style="flex:1">'+(me&&me.role==='carelink'&&!inner.includes('id="un"')?'حفظ وإرسال للمستوصف':'حفظ')+'</button><button class="btn alt" type="button" id="shx">إلغاء</button></div></form>';
   document.body.appendChild(bg);
   const f=bg.querySelector('form'),close=()=>bg.remove();
   bg.querySelector('#shx').onclick=close;
@@ -803,7 +810,7 @@ function doAct(act,id){
   if(act==='att'||act==='nos'){
     const a=ap[n-1];a.result=act==='att'?'attended':'noshow';a.markedAt=Date.now();a.markedBy=me.name;
     const patch=act==='att'?{status:'attended',appts:ap}:{status:'noshow',appts:ap,noshowAt:Date.now()};
-    save(id,patch,(act==='att'?'حضرت الموعد ':'لم تحضر الموعد ')+n+' ('+a.date+' '+fmtTime(a.time)+')').then(ok=>{if(!ok)return;if(act==='att')toast('سُجّل حضور '+r.patientName);else{toast('سُجّل الغياب: تواصل معها خلال 48 ساعة');tab='noshow';render()}});return;
+    save(id,patch,(act==='att'?'حضرت الموعد ':'لم تحضر الموعد ')+n+' ('+a.date+' '+fmtTime(a.time)+')').then(ok=>{if(!ok)return;if(act==='att')toast('سُجّل حضور '+r.patientName+' وأُرسل للمستوصف');else{toast('سُجّل الغياب وأُرسل للمستوصف: تواصل معها خلال 48 ساعة');tab='noshow';render()}});return;
   }
   if(act==='finish'){
     sheet(head(r,'إنهاء المتابعة')+'<p>تُغلق الحالة كـ «اكتملت المتابعة» بعد '+n+' موعد. لا يمكن حجز مواعيد أخرى لهذه الإحالة.</p>',async()=>save(id,{status:'closed',closeReason:CLOSE.done,closedAt:Date.now()},'أُنهيت المتابعة'));return;
