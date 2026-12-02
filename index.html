@@ -790,7 +790,7 @@ function bindEnts(){
 /* ---------- sheets ---------- */
 function sheet(inner,onSubmit){
   const bg=document.createElement('div');bg.className='sheetbg';
-  bg.innerHTML='<form class="sheet f" role="dialog" aria-modal="true" novalidate>'+inner+'<div class="err" id="sherr" role="alert"></div><div class="acts"><button class="btn" type="submit" style="flex:1">'+(me&&me.role==='carelink'&&!inner.includes('id="un"')?'حفظ وإرسال للمستوصف':'حفظ')+'</button><button class="btn alt" type="button" id="shx">إلغاء</button></div></form>';
+  bg.innerHTML='<form class="sheet f" role="dialog" aria-modal="true" novalidate>'+inner+'<div class="err" id="sherr" role="alert"></div><div class="acts"><button class="btn" type="submit" style="flex:1">'+(me&&['carelink','host'].includes(me.role)&&!inner.includes('id="un"')&&!inner.includes('id="np"')?'حفظ وإرسال للمستوصف':'حفظ')+'</button><button class="btn alt" type="button" id="shx">إلغاء</button></div></form>';
   document.body.appendChild(bg);
   const f=bg.querySelector('form'),close=()=>bg.remove();
   bg.querySelector('#shx').onclick=close;
