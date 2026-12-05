@@ -141,6 +141,7 @@ td.n{font-variant-numeric:tabular-nums}
 .demoacc{display:flex;flex-direction:column;justify-content:center;gap:0;align-items:flex-start;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:48px}
 .demoacc b{color:var(--brand)}
 .demo{font-size:12.5px;color:var(--mute);margin-top:12px}
+.welcome .why{font-size:13.5px;color:#283A83;background:#fff;border:1px solid #cfe6f4;border-radius:8px;padding:8px 10px;margin:8px 0}
 .urow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
 .urow:last-child{border-bottom:0}
 .comp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
@@ -368,6 +369,7 @@ async function startSession(){
   if(!session){me=null;return}
   const {data:p}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
   if(!p||!p.active){await sb.auth.signOut();me=null;return}
+  const ok=await sb.rpc('session_ok');if(!ok.error&&ok.data===false){await sb.auth.signOut();me=null;kicked=true;return}
   me=p;
   await Promise.all([loadLists(),loadRefs(),loadUsers()]);
   subscribe();
@@ -384,13 +386,16 @@ async function boot(){
   document.addEventListener('click',async e=>{const a=e.target.closest('[data-img]');if(!a)return;e.preventDefault();const w=window.open('','_blank');const {data,error}=await sb.storage.from('appts').createSignedUrl(a.dataset.img,600);if(error||!data){if(w)w.close();toast('تعذّر فتح الملف');return}if(w)w.location=data.signedUrl;else location.href=data.signedUrl});
 }
 function watchUsers(){}
+let kicked=false;
+async function checkSession(){if(!sb||!me)return;const {data,error}=await sb.rpc('session_ok');if(error||data!==false)return;await sb.auth.signOut();me=null;refs=[];users=[];tab=null;kicked=true;try{subscribe()}catch(e){}render()}
+setInterval(checkSession,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkSession()});
 const stamp=text=>({at:Date.now(),text,by:me?me.name:''});
 async function save(id,patch,text){
   const r=refs.find(x=>x.id===id);if(!r)return false;
   const {id:_,...cur}=r;
   const doc={...cur,...patch,...(me.role!=='dispensary'?{updAt:Date.now(),updBy:me.role}:{}),history:(r.history||[]).concat(text?[stamp(text)]:[])};
   const {error,data}=await sb.from('referrals').update({doc}).eq('id',id).select('id');
-  if(error||!data||!data.length){toast('لم يُحفظ التعديل، حاول مرة أخرى');return false}
+  if(error||!data||!data.length){toast('لم يُحفظ: الحالة تغيّرت أو الإجراء غير مسموح. حُدّثت البيانات، حاول مرة أخرى');try{await loadRefs();render()}catch(e){}return false}
   Object.assign(r,doc);render();return true;
 }
 
@@ -448,16 +453,14 @@ function bindView(){
 /* ---------- login ---------- */
 function loginHtml(){
   return brandHeader()
-  +'<main class="wrap"><div class="loginbox"><div class="welcome"><h2>مرحباً بك في منصة نورا (NORA)</h2><p>البوابة الموحدة لاستقبال وإدارة الإحالات الطبية الواردة من المنشآت الصحية خارج التجمعات إلى منشآت تجمع الحدود الشمالية الصحي.</p><p class="now">متاح حالياً: إحالات <b>الحمل عالي الخطورة</b>، والمنصة مهيأة لإضافة تخصصات أخرى.</p><div dir="ltr" class="wen"><b>Welcome to NORA</b><br>'+acro(BRAND.full)+' — The unified portal for managing referrals from non-cluster healthcare facilities to the Northern Borders Health Cluster.</div></div><h2 class="sec">تسجيل الدخول</h2><form class="f" id="loginf" novalidate>'
+  +'<main class="wrap"><div class="loginbox"><div class="welcome"><h2>مرحباً بك في منصة نورا (NORA)</h2><p>البوابة الموحدة لاستقبال وإدارة الإحالات الطبية الواردة من المنشآت الصحية خارج التجمعات إلى منشآت تجمع الحدود الشمالية الصحي.</p><p class="now">متاح حالياً: إحالات <b>الحمل عالي الخطورة</b>، والمنصة مهيأة لإضافة تخصصات أخرى.</p><p class="why"><b>لماذا «نورا»؟</b> الاسم من الأحرف الأولى لعبارة:<span dir="ltr" style="display:block;text-align:left;margin:4px 0">'+acro(BRAND.full)+'</span>ومعناها: بوابة الحدود الشمالية للإحالات الواردة من خارج التجمع.</p><div dir="ltr" class="wen"><b>Welcome to NORA</b><br>'+acro(BRAND.full)+' — The unified portal for managing referrals from non-cluster healthcare facilities to the Northern Borders Health Cluster.</div></div><h2 class="sec">تسجيل الدخول</h2><form class="f" id="loginf" novalidate>'
   +'<div class="fld"><label for="lu">اسم المستخدم</label><input id="lu" autocomplete="username" autocapitalize="off" spellcheck="false" dir="ltr" style="text-align:right"></div>'
-  +'<div class="fld"><label for="lp">الرمز السري</label><input id="lp" type="password" inputmode="numeric" autocomplete="current-password" dir="ltr" style="text-align:right"></div>'
-  +'<div class="err" id="lerr" role="alert"></div><button class="btn wide" type="submit">دخول</button></form>'
-  +'<h2 class="sec">حسابات للتجربة</h2><p class="meta" style="margin:-4px 0 4px">اضغط على أي حساب للدخول مباشرة. الرمز السري لكل الحسابات: <b dir="ltr">'+DEMO_PIN+'</b></p>'+DEMO_ACCOUNTS.map(g=>'<h3 class="lg" style="margin:12px 0 0">'+esc(g[0])+'</h3><div class="demos">'+g[1].map(a=>'<button class="demoacc" type="button" data-u="'+a[0]+'" data-p="'+DEMO_PIN+'"><span><b>'+esc(a[1])+'</b></span><span class="meta" dir="ltr">'+a[0]+' / '+DEMO_PIN+'</span></button>').join('')+'</div>').join('')
-  +'<p class="demo">نسخة تجريبية للتجربة فقط: لا تُدخل بيانات مريضات حقيقية. الحسابات ينشئها مدير النظام من «المستخدمون».</p></div></main>';
+  +'<div class="fld"><label for="lp">الرمز السري</label><input id="lp" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" dir="ltr" style="text-align:right"></div>'
+  +'<div class="err" id="lerr" role="alert">'+(kicked?'تغيّر رمزك أو أُوقف حسابك. سجّل الدخول بالرمز الجديد.':'')+'</div><button class="btn wide" type="submit">دخول</button></form>'
+  +'<p class="demo">الحسابات ينشئها مدير النظام. للدعم الفني: <span dir="ltr">aralenezi@moh.gov.sa</span></p></div></main>';
 }
 function bindLogin(){
   const f=$('#loginf');
-  document.querySelectorAll('.demoacc').forEach(b=>b.onclick=()=>{$('#lu').value=b.dataset.u;$('#lp').value=b.dataset.p;f.requestSubmit()});
   f.onsubmit=async e=>{
     e.preventDefault();
     const u=$('#lu').value.trim().toLowerCase(),p=$('#lp').value.trim(),btn=f.querySelector('button[type=submit]');
@@ -481,7 +484,7 @@ function patientSummary(list){
 }
 function lookupHtml(){
   const ok=/^[12]\d{9}$/.test(lkq);
-  return '<form class="f" onsubmit="return false"><div class="fld"><label for="lk">رقم الهوية أو الإقامة</label><input id="lk" inputmode="numeric" maxlength="10" placeholder="10 أرقام" value="'+esc(lkq)+'"><span class="hint">تظهر النتيجة بمجرد إدخال الرقم كاملًا.</span></div></form><div id="lkres" style="margin-top:12px">'+'</div>';
+  return '<form class="f" onsubmit="return false"><div class="fld"><label for="lk">رقم الهوية أو الإقامة</label><input id="lk" inputmode="numeric" maxlength="10" placeholder="10 أرقام" value="'+esc(lkq)+'"><span class="hint">تظهر النتيجة بمجرد إدخال الرقم كاملًا.</span></div></form><div id="lkres" style="margin-top:12px">'+'</div>'+(me&&me.role==='host'?'<details class="card lklog" style="margin-top:16px"><summary><b>سجل الاطلاع</b> <span class="meta">من بحث عن أي رقم هوية ومتى (آخر 300)</span></summary><div id="lklog" class="meta">جارٍ التحميل…</div></details>':'');
 }
 async function fetchPatient(id){const {data,error}=await sb.rpc('lookup_patient',{nid:id});if(error)throw error;return (data||[]).map(r=>({id:r.id,...r.doc}))}
 async function lookupRes(id){
@@ -491,6 +494,7 @@ async function lookupRes(id){
 function bindLookup(){
   const i=$('#lk');const run=async()=>{const q=lkq;if(!/^[12]\d{9}$/.test(q)){$('#lkres').innerHTML='';return}$('#lkres').innerHTML='<div class="empty">جارٍ البحث…</div>';const h=await lookupRes(q);if(lkq===q&&$('#lkres'))$('#lkres').innerHTML=h};
   i.oninput=()=>{lkq=i.value.replace(/\D/g,'');if(i.value!==lkq)i.value=lkq;run()};run();
+  const lg=document.querySelector('.lklog');if(lg)lg.ontoggle=async()=>{if(!lg.open)return;const {data,error}=await sb.from('lookup_log').select('at,user_name,role,entity,national_id,results').order('at',{ascending:false}).limit(300);const box=$('#lklog');if(!box)return;if(error){box.textContent='تعذّر التحميل';return}box.innerHTML=data.length?'<div class="scroll"><table><thead><tr><th>الوقت</th><th>المستخدم</th><th>الجهة</th><th>رقم الهوية</th><th>النتائج</th></tr></thead><tbody>'+data.map(x=>'<tr><td>'+esc(fdt(new Date(x.at).getTime()))+'</td><td>'+esc(x.user_name||'')+'</td><td>'+esc(x.entity||(ROLES[x.role]?ROLES[x.role].t:''))+'</td><td dir="ltr">'+esc(x.national_id)+'</td><td>'+x.results+'</td></tr>').join('')+'</tbody></table></div>':'لا توجد عمليات بحث بعد.'};
 }
 
 /* ---------- dispensary ---------- */
@@ -734,7 +738,7 @@ function bindUsers(){
   document.querySelectorAll('[data-u]').forEach(b=>b.onclick=async()=>{
     const u=users.find(x=>x.id===b.dataset.uid);if(!u)return;
     if(b.dataset.u==='tog'){try{const {error}=await sb.from('profiles').update({active:u.active===false}).eq('id',u.id);if(error)throw error;await loadUsers();render();toast(u.active===false?'فُعّل الحساب':'عُطّل الحساب')}catch(e){toast('لم يُحفظ')}return}
-    sheet('<h2>تغيير الرمز</h2><p class="meta">'+esc(u.name)+' · '+esc(u.username)+'</p><div class="fld"><label for="np">الرمز الجديد (4 إلى 6 أرقام)</label><input id="np" inputmode="numeric" maxlength="6" dir="ltr" style="text-align:right"></div>',async(f,err)=>{const p=$('#np').value.trim();if(!/^\d{4,6}$/.test(p)){err('الرمز من 4 إلى 6 أرقام');return false}try{const {error}=await sb.rpc('admin_set_password',{p_user:u.id,p_password:pw(p)});if(error)throw error;toast('تغيّر الرمز. أبلغ المستخدم به');return true}catch(e){err('لم يُحفظ');return false}});
+    sheet('<h2>تغيير الرمز</h2><p class="meta">'+esc(u.name)+' · '+esc(u.username)+'</p><div class="fld"><label for="np">الرمز الجديد (4 أحرف أو أرقام على الأقل)</label><input id="np" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" dir="ltr" style="text-align:right"></div>',async(f,err)=>{const p=$('#np').value.trim();if(p.length<4){err('الرمز 4 أحرف أو أرقام على الأقل');return false}try{const {error}=await sb.rpc('admin_set_password',{p_user:u.id,p_password:pw(p)});if(error)throw error;toast('تغيّر الرمز، وخرج المستخدم من كل أجهزته. أبلغه بالرمز الجديد');if(u.id===me.id)setTimeout(checkSession,1500);return true}catch(e){err('لم يُحفظ');return false}});
   });
 }
 function userSheet(){
@@ -743,7 +747,7 @@ function userSheet(){
     +'<div class="fld" id="uentw"><label for="uent" id="uentl"></label><select id="uent"></select><input id="uentnew" hidden placeholder="اسم المنشأة كما يظهر في التقارير" style="margin-top:6px"></div>'
     +'<div class="fld" id="uftw"><span class="lg">نوع المنشأة (إلزامي)</span><div class="opts inline three">'+FAC.map(x=>'<label class="opt"><input type="radio" name="uft" value="'+esc(x)+'">'+esc(x)+'</label>').join('')+'</div></div>'
     +'<div class="fld"><label for="un">الاسم</label><input id="un" placeholder="مثال: د. الاسم"></div>'
-    +'<div class="two-f"><div class="fld"><label for="uu">اسم المستخدم</label><input id="uu" dir="ltr" autocapitalize="off" spellcheck="false" placeholder="بالإنجليزي" style="text-align:right"></div><div class="fld"><label for="up">الرمز السري</label><input id="up" inputmode="numeric" maxlength="6" dir="ltr" placeholder="4 إلى 6 أرقام" style="text-align:right"></div></div>',
+    +'<div class="two-f"><div class="fld"><label for="uu">اسم المستخدم</label><input id="uu" dir="ltr" autocapitalize="off" spellcheck="false" placeholder="بالإنجليزي" style="text-align:right"></div><div class="fld"><label for="up">الرمز السري</label><input id="up" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" dir="ltr" placeholder="4 أحرف أو أرقام على الأقل" style="text-align:right"></div></div>',
   async(f,err)=>{
     const role=f.querySelector('[name=ur]:checked').value;let ent=ROLES[role].ent?$('#uent').value:'';const isNew=ent==='__new';if(isNew)ent=$('#uentnew').value.trim().replace(/\s+/g,' ');
     if(isNew&&ent.length<3){err('اكتب اسم المنشأة الجديدة');return false}
@@ -751,7 +755,7 @@ function userSheet(){
     if(name.length<3){err('اكتب الاسم');return false}
     if(!/^[a-z0-9._-]{3,30}$/.test(username)){err('اسم المستخدم بالإنجليزي أو الأرقام، 3 أحرف على الأقل');return false}
     if(users.some(x=>x.username===username)){err('اسم المستخدم مستخدم من قبل');return false}
-    if(!/^\d{4,6}$/.test(p)){err('الرمز من 4 إلى 6 أرقام');return false}
+    if(p.length<4){err('الرمز 4 أحرف أو أرقام على الأقل');return false}
     const ftEl=f.querySelector('[name=uft]:checked'),ft=ftEl?ftEl.value:'';
     if(role==='dispensary'&&!ft){err('اختر نوع المنشأة: خاص أو حكومي أو عسكري');return false}
     try{
