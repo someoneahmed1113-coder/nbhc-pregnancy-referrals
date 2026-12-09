@@ -39,7 +39,7 @@ h1{margin:14px 0 0;font-size:clamp(22px,4vw,30px);line-height:1.25;position:rela
 .full .ac{color:#2FA9E0;font-size:1.25em;font-weight:700}.wen .ac{color:var(--blue);font-size:1.15em;font-weight:700}
 .sub.en2{font-size:12px;opacity:.85;text-align:right}
 .lg2{display:flex;align-items:center;gap:10px;min-width:0}.btag{color:#fff;font-size:13px;white-space:nowrap;border-inline-start:1px solid rgba(255,255,255,.4);padding-inline-start:10px}.btag b{color:#2FA9E0;margin-inline-start:3px}
-.welcome{background:var(--tint);border:1px solid var(--line);border-radius:12px;padding:14px 14px 12px;margin:4px 0 14px}.welcome h2{margin:0 0 6px;font-size:18px;color:var(--brand)}.welcome p{margin:0 0 6px;font-size:14px;line-height:1.7;color:var(--ink)}.welcome .now{color:var(--good)}.welcome .wen{font-size:12.5px;color:var(--mute);line-height:1.6;text-align:left;border-top:1px dashed var(--line);padding-top:8px;margin-top:6px}
+.welcome{background:var(--tint);border:1px solid var(--line);border-radius:12px;padding:14px 14px 12px;margin:20px 0 10px}.welcome h2{margin:0 0 6px;font-size:18px;color:var(--brand)}.welcome p{margin:0 0 6px;font-size:14px;line-height:1.7;color:var(--ink)}.welcome .now{color:var(--good)}.welcome .wen{font-size:12.5px;color:var(--mute);line-height:1.6;text-align:left;border-top:1px dashed var(--line);padding-top:8px;margin-top:6px}
 nav.tabs{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
 nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
 nav.tabs button{flex-shrink:0;border:0;background:none;padding:12px 14px;min-height:48px;cursor:pointer;color:var(--mute);border-bottom:3px solid transparent;white-space:nowrap;font-size:15px}
@@ -455,10 +455,11 @@ function bindView(){
 /* ---------- login ---------- */
 function loginHtml(){
   return brandHeader()
-  +'<main class="wrap"><div class="loginbox"><div class="welcome"><h2>مرحباً بك في منصة نورا (NORA)</h2><p>البوابة الموحدة لاستقبال وإدارة الإحالات الطبية الواردة من المنشآت الصحية خارج التجمعات إلى منشآت تجمع الحدود الشمالية الصحي.</p><p class="now">متاح حالياً: إحالات <b>الحمل عالي الخطورة</b>، والمنصة مهيأة لإضافة تخصصات أخرى.</p><p class="why"><b>لماذا «نورا»؟</b> الاسم من الأحرف الأولى لعبارة:<span dir="ltr" style="display:block;text-align:left;margin:4px 0">'+acro(BRAND.full)+'</span>ومعناها: بوابة الحدود الشمالية للإحالات الواردة من خارج التجمع.</p><div dir="ltr" class="wen"><b>Welcome to NORA</b><br>'+acro(BRAND.full)+' — The unified portal for managing referrals from non-cluster healthcare facilities to the Northern Borders Health Cluster.</div></div><h2 class="sec">تسجيل الدخول</h2><form class="f" id="loginf" novalidate>'
+  +'<main class="wrap"><div class="loginbox"><h2 class="sec">تسجيل الدخول</h2><form class="f" id="loginf" novalidate>'
   +'<div class="fld"><label for="lu">اسم المستخدم</label><input id="lu" autocomplete="username" autocapitalize="off" spellcheck="false" dir="ltr" style="text-align:right"></div>'
   +'<div class="fld"><label for="lp">الرمز السري</label><input id="lp" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" dir="ltr" style="text-align:right"></div>'
   +'<div class="err" id="lerr" role="alert">'+(kicked?'تغيّر رمزك أو أُوقف حسابك. سجّل الدخول بالرمز الجديد.':'')+'</div><button class="btn wide" type="submit">دخول</button></form>'
+  +'<div class="welcome"><h2>مرحباً بك في منصة نورا (NORA)</h2><p>البوابة الموحدة لاستقبال وإدارة الإحالات الطبية الواردة من المنشآت الصحية خارج التجمعات إلى منشآت تجمع الحدود الشمالية الصحي.</p><p class="now">متاح حالياً: إحالات <b>الحمل عالي الخطورة</b>، والمنصة مهيأة لإضافة تخصصات أخرى.</p><p class="why"><b>لماذا «نورا»؟</b> الاسم من الأحرف الأولى لعبارة:<span dir="ltr" style="display:block;text-align:left;margin:4px 0">'+acro(BRAND.full)+'</span>ومعناها: بوابة الحدود الشمالية للإحالات الواردة من خارج التجمع.</p><div dir="ltr" class="wen"><b>Welcome to NORA</b><br>'+acro(BRAND.full)+' — The unified portal for managing referrals from non-cluster healthcare facilities to the Northern Borders Health Cluster.</div></div>'
   +'<p class="demo">الحسابات ينشئها مدير النظام. للدعم الفني: <span dir="ltr">aralenezi@moh.gov.sa</span></p></div></main>';
 }
 function bindLogin(){
