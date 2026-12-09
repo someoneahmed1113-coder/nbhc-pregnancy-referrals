@@ -455,7 +455,7 @@ function bindView(){
 /* ---------- login ---------- */
 function loginHtml(){
   return brandHeader()
-  +'<main class="wrap"><div class="loginbox"><h2 class="sec">تسجيل الدخول</h2><form class="f" id="loginf" novalidate>'
+  +'<main class="wrap"><div class="loginbox"><h2 class="sec">تسجيل الدخول <span dir="ltr" style="font-weight:400;color:var(--mute);font-size:.8em;margin-inline-start:6px">Login</span></h2><form class="f" id="loginf" novalidate>'
   +'<div class="fld"><label for="lu">اسم المستخدم</label><input id="lu" autocomplete="username" autocapitalize="off" spellcheck="false" dir="ltr" style="text-align:right"></div>'
   +'<div class="fld"><label for="lp">الرمز السري</label><input id="lp" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" dir="ltr" style="text-align:right"></div>'
   +'<div class="err" id="lerr" role="alert">'+(kicked?'تغيّر رمزك أو أُوقف حسابك. سجّل الدخول بالرمز الجديد.':'')+'</div><button class="btn wide" type="submit">دخول</button></form>'
