@@ -101,9 +101,11 @@ form.f{display:grid;gap:12px;max-width:560px}
 .fxen{display:block;font-weight:400;font-size:12.5px;line-height:1.35;color:var(--mute);margin-top:2px;text-align:right}
 .fxs summary .en1{font-size:.78em}
 .err{white-space:pre-line}
+.emq{margin-top:10px}.emq .opts{margin-top:6px}.alert.em .opt{background:var(--card);color:var(--ink)}
+.fxsrc{display:block;font-size:11.5px;color:var(--mute);margin-top:2px}
 .err>div{margin-bottom:6px}.en1.blk{display:block;margin:1px 0 0;color:inherit;opacity:.85;text-align:right}.fxi .tags{display:flex;flex-direction:column;gap:3px;align-items:flex-end}
 .card.isnew{border:2px solid var(--blue)}.newupd{background:var(--tint);color:var(--brand);border-radius:6px;padding:8px 10px;margin:-4px -4px 10px;font-size:13.5px}
-.banner{margin:-4px -4px 12px;border-radius:8px;padding:10px 12px;line-height:1.5}.banner.urg{background:#c62828;color:#fff}.banner.rout{background:#1691d0;color:#fff}.banner.lr{background:#b71c1c;color:#fff}.banner.la{background:#b45309;color:#fff}.banner .ub{display:inline-block;border:1.5px solid #fff;border-radius:4px;padding:0 7px;margin-inline-end:4px}.banner .lvl{display:inline-block;background:#fff;border-radius:4px;padding:0 6px;font-size:12px;margin-inline-end:4px}.banner .lvl.red{color:#c62828}.banner .lvl.amb{color:#b45309}.banner .b1{font-size:13px;font-weight:700;opacity:.95}.banner .b2{font-size:19px;font-weight:700}.banner .b3{font-size:14px}.banner .over{background:#fff;color:#c62828;border-radius:4px;padding:0 6px;font-size:13px}
+.banner{margin:-4px -4px 12px;border-radius:8px;padding:10px 12px;line-height:1.5}.banner.urg{background:#c62828;color:#fff}.banner.rout{background:#1691d0;color:#fff}.banner.em{background:#7f1d1d;color:#fff}.banner.lr{background:#b71c1c;color:#fff}.banner.la{background:#b45309;color:#fff}.banner .ub{display:inline-block;border:1.5px solid #fff;border-radius:4px;padding:0 7px;margin-inline-end:4px}.banner .lvl{display:inline-block;background:#fff;border-radius:4px;padding:0 6px;font-size:12px;margin-inline-end:4px}.banner .lvl.red{color:#c62828}.banner .lvl.amb{color:#b45309}.banner .b1{font-size:13px;font-weight:700;opacity:.95}.banner .b2{font-size:19px;font-weight:700}.banner .b3{font-size:14px}.banner .over{background:#fff;color:#c62828;border-radius:4px;padding:0 6px;font-size:13px}
 .clscard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-radius:8px;padding:8px 10px;border:1px solid;margin-top:10px;font-size:12.5px}.clscard.red{background:var(--badbg);border-color:#d64545}.clscard.amb{background:var(--warnbg);border-color:#f2a900}.clscard.urgent{border-width:2px}.clscard b{display:block;font-size:16px;line-height:1.3}.clscard .lg{font-size:11.5px;display:block}.clscard .over{color:var(--bad);font-size:13px}
 .clsres{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-radius:8px;padding:10px 12px;border:1px solid}.clsres.red{background:var(--badbg);border-color:#d64545}.clsres.amb{background:var(--warnbg);border-color:#f2a900}.clsres.blu{background:var(--tint);border-color:#1691d0}.clsres b{display:block;font-size:18px}.clsres span:last-child{font-size:12.5px}.clsres .lg{font-size:12px}
 .alert.em{font-size:15px;padding:12px}
@@ -189,8 +191,9 @@ const DEMO_ACCOUNTS=[
 ];
 const DEMO_PIN='1234';
 const FAC=['خاص','حكومي','عسكري'];
-const CLINICS=[{n:'النساء والولادة والأطفال',svc:['حمل عالي الخطورة']}];
+const CLINICS=[{n:'الحمل عالي الخطورة',svc:['الحمل عالي الخطورة']}];
 const NATS=['يمنية','مصرية','سورية','أردنية','فلسطينية','لبنانية','عراقية','سودانية','كويتية','إماراتية','بحرينية','قطرية','عُمانية','مغربية','تونسية','جزائرية','ليبية','موريتانية','صومالية','جيبوتية','إثيوبية','إريترية','تشادية','نيجيرية','كينية','أوغندية','باكستانية','هندية','بنغلاديشية','سريلانكية','نيبالية','أفغانية','فلبينية','إندونيسية','تركية','إيرانية','غير محدد الجنسية','أخرى'];
+const NATS_EN={"يمنية": "Yemeni", "مصرية": "Egyptian", "سورية": "Syrian", "أردنية": "Jordanian", "فلسطينية": "Palestinian", "لبنانية": "Lebanese", "عراقية": "Iraqi", "سودانية": "Sudanese", "كويتية": "Kuwaiti", "إماراتية": "Emirati", "بحرينية": "Bahraini", "قطرية": "Qatari", "عُمانية": "Omani", "مغربية": "Moroccan", "تونسية": "Tunisian", "جزائرية": "Algerian", "ليبية": "Libyan", "موريتانية": "Mauritanian", "صومالية": "Somali", "جيبوتية": "Djiboutian", "إثيوبية": "Ethiopian", "إريترية": "Eritrean", "تشادية": "Chadian", "نيجيرية": "Nigerian", "كينية": "Kenyan", "أوغندية": "Ugandan", "باكستانية": "Pakistani", "هندية": "Indian", "بنغلاديشية": "Bangladeshi", "سريلانكية": "Sri Lankan", "نيبالية": "Nepali", "أفغانية": "Afghan", "فلبينية": "Filipino", "إندونيسية": "Indonesian", "تركية": "Turkish", "إيرانية": "Iranian", "غير محدد الجنسية": "Unspecified", "أخرى": "Other"};
 /* HHC High Risk Pregnancy CPG (HHC-OBS-HRP-CPG-001), pages 15-20. level A=برتقالي R=أحمر · urgency U=عاجل E=طارئ */
 const FACTORS=[
  ['o','السوابق الولادية',[
@@ -198,7 +201,7 @@ const FACTORS=[
   ['o7','وفاة جنين داخل الرحم أو وفاة مولود سابقة','R'],['o8','إجهاض متكرر 3 مرات فأكثر، أو فقد الحمل بين 16 و24 أسبوعًا','R'],['o9','تسمم حمل شديد أو متلازمة HELLP أو تشنج حملي سابق','R'],['o10','قيصرية تقليدية أو شق T أو استئصال ورم ليفي داخل تجويف الرحم','R'],['o11','ذهان ما بعد الولادة سابق','R'],['o12','تمنيع عامل Rh أو أجسام مضادة مهمة لكريات الدم','R'],['o13','أمراض وراثية في العائلة أو مولود سابق بتشوهات خلقية','R'],['o14','تفاعل سابق لنقل الدم','R'],['o15','نزيف متكرر قبل الولادة أو بعدها (مرتين فأكثر)','R'],['o16','ولادة مبكرة سابقة قبل 34 أسبوعًا','R']]],
  ['p','الحمل الحالي',[
   ['p1','حمل توأم ثنائي المشيمة (DCDA)','A'],['p2','عمر الأم أقل من 18 سنة','A'],['p3','عمر الأم من 35 إلى 39 سنة','A'],['p4','نزيف مهبلي في الحمل الحالي والحالة مستقرة','AU'],['p5','كتلة في الحوض مع الحمل','A'],['p6','ضغط 140/90 فأكثر عند فتح الملف أو في المتابعة','AU'],['p7','سكري حمل منضبط بالحمية','A'],['p8','اشتباه صغر حجم الجنين أو تأخر نموه','AU'],['p9','مشيمة منزاحة بسيطة دون قيصرية سابقة','A'],['p10','حمل بعد أطفال أنابيب أو مساعدة على الإنجاب','A'],['p11','وضع غير طبيعي للجنين بعد 36 أسبوعًا','A'],
-  ['p12','توأم أحادي المشيمة أو ثلاثة أجنة فأكثر','R'],['p13','عمر الأم 40 سنة فأكثر','R'],['p14','نزيف مهبلي مع عدم استقرار العلامات الحيوية','RE'],['p15','ضغط 160/110 فأكثر، أو ضغط مع بروتين في البول أو أعراض','RE'],['p16','سكري حمل يحتاج إنسولين','R'],['p17','تأخر نمو شديد مؤكد (أقل من 3% أو غياب تدفق الدم الانبساطي)','RU'],['p18','مشيمة منزاحة كبيرة، أو مع قيصرية سابقة، أو مشيمة ملتصقة','R'],['p19','فحص عدوى إيجابي (HIV، الكبد B أو C، الزهري)','R'],['p20','تشوهات جنينية في الأشعة','RU'],['p21','تمنيع أو أجسام مضادة إيجابية في الحمل الحالي','R']]],
+  ['p12','توأم أحادي المشيمة أو ثلاثة أجنة فأكثر','R'],['p13','عمر الأم 40 سنة فأكثر','R'],['p14','نزيف مهبلي مع عدم استقرار العلامات الحيوية','RE'],['p15','ضغط 160/110 فأكثر، أو ضغط مع بروتين في البول أو أعراض','RE'],['p16','سكري حمل يحتاج إنسولين','R'],['p17','تأخر نمو شديد مؤكد (أقل من 3% أو غياب تدفق الدم الانبساطي)','RU'],['p18','مشيمة منزاحة كبيرة، أو مع قيصرية سابقة، أو مشيمة ملتصقة','R'],['p19','فحص عدوى إيجابي (HIV، الكبد B أو C، الزهري)','R'],['p20','تشوهات جنينية في الأشعة','RU'],['p21','تمنيع أو أجسام مضادة إيجابية في الحمل الحالي','R'],['p22','اشتباه انفصال المشيمة','RE'],['p23','تشنج تسممي','RE'],['p24','هبوط الحبل السري','RE']]],
  ['m','الأمراض المزمنة والحالات الطبية',[
   ['m1','ضغط مزمن منضبط بدون أدوية','A'],['m2','مرض قلب بسيط (درجة I أو II)','A'],['m3','مؤشر كتلة الجسم أقل من 18','A'],['m4','مؤشر كتلة الجسم من 30 إلى 39.9','A'],['m5','مرض كلوي بسيط (المرحلة 1)','A'],['m6','قصور غدة درقية مستقر على العلاج','A'],['m7','كتلة في الثدي تحتاج فحصًا','A'],['m8','ختان الإناث','A'],['m9','إعاقة جسدية أو ذهنية','A'],
   ['m10','سكري سابق للحمل (النوع 1 أو 2)','R'],['m11','ضغط مزمن على علاج','R'],['m12','مرض قلب متقدم (درجة III أو IV) أو جراحة قلب سابقة','R'],['m13','مؤشر كتلة الجسم 40 فأكثر','R'],['m14','صرع يحتاج أدوية','R'],['m15','ربو شديد (علاج متقدم أو تنويم حديث)','R'],['m16','مرض مناعي ذاتي (الذئبة، APLS، الروماتويد، التهاب الأمعاء)','R'],['m17','فيروس نقص المناعة HIV','R'],['m18','التهاب الكبد B أو C','R'],['m19','أمراض الدم الوراثية (الأنيميا المنجلية، الثلاسيميا الكبرى)','R'],['m20','قابلية تخثر الدم أو جلطة سابقة','R'],['m21','جلطة وريدية أو رئوية حالية','RE'],['m22','مرض كلوي متوسط إلى شديد (المرحلة 2 إلى 5)','R'],['m23','فرط نشاط الغدة الدرقية أو عقد درقية','R'],['m24','اضطراب نفسي على علاج أو سابق شديد','R'],['m25','التصلب المتعدد','R'],['m26','التليف الكيسي','R'],['m27','ورم خبيث حالي أو حديث','R'],['m28','مرض كبد شديد','R'],['m29','عملية سمنة سابقة','R']]]
@@ -253,7 +256,8 @@ const ageOf=r=>r.dob&&r.dob.iso?ageAt(r.dob.iso,r.createdAt||Date.now()):null;
 const dobTxt=d=>d?(d.cal==='h'?d.y+'/'+d.m+'/'+d.d+' هـ':d.iso+' م'):'';
 const isCL=()=>!!(me&&me.role==='carelink');
 
-const FX_EN={"o1": "Previous baby <2.5 kg or SGA (<5th centile)", "o2": "Previous baby >4.5 kg with complications", "o3": "Previous Caesarean Section (×1, lower segment)", "o4": "Previous surgery on reproductive tract (cerclage, septum removal)", "o5": "Previous late preterm birth (34–36⁺⁶ weeks)", "o6": "Previous cervical surgery (cone biopsy, LLETZ)", "o7": "Previous stillbirth or neonatal death", "o8": "History of 3+ consecutive miscarriages or mid-trimester loss (16–24 wks)", "o9": "Previous severe pre-eclampsia, HELLP syndrome, or eclampsia", "o10": "Previous classical CS, T-incision, or myomectomy involving uterine cavity", "o11": "Previous puerperal psychosis", "o12": "Rhesus isoimmunization or other significant red cell antibodies", "o13": "Inherited disorders in the family or previous baby with congenital anomalies", "o14": "History of blood transfusion reaction", "o15": "History of recurrent APH or PPH (≥2 episodes)", "o16": "Previous preterm birth (<34 weeks)", "p1": "Multiple pregnancy — Dichorionic (DCDA) twins", "p2": "Maternal age <18 years", "p3": "Maternal age 35–39 years", "p4": "Vaginal bleeding in current pregnancy (stable)", "p5": "Pelvic mass with pregnancy", "p6": "BP ≥140/90 mmHg at booking or during ANC visits", "p7": "Gestational Diabetes — diet-controlled", "p8": "Suspected SGA / IUGR", "p9": "Placenta previa — minor, no previous CS", "p10": "IVF / assisted conception pregnancy", "p11": "Malpresentation after 36 weeks", "p12": "Multiple pregnancy — Monochorionic twins or triplets+", "p13": "Maternal age ≥40 years", "p14": "Vaginal bleeding with hemodynamic instability", "p15": "BP ≥160/110 mmHg or hypertension with proteinuria/symptoms", "p16": "Gestational Diabetes — insulin-requiring", "p17": "Confirmed severe IUGR (<3rd centile or absent EDF)", "p18": "Placenta previa — major, or with previous CS / accreta spectrum", "p19": "Infection screening positive (HIV, HBV, HCV, Syphilis)", "p20": "Fetal anomalies detected on ultrasound", "p21": "Isoimmunization or positive antibodies in current pregnancy", "m1": "Chronic Hypertension (well-controlled, no medication, no end-organ damage)", "m2": "Cardiac Disease — NYHA Class I / II", "m3": "BMI <18 kg/m²", "m4": "BMI 30.0–39.9 kg/m²", "m5": "Renal Disease — mild (Stage 1, eGFR >90)", "m6": "Thyroid disease — stable hypothyroidism on levothyroxine", "m7": "Breast lump requiring investigation", "m8": "Female Genital Mutilation (FGM)", "m9": "Women with physical or learning disabilities", "m10": "Pre-existing Diabetes Mellitus (Type 1 or Type 2)", "m11": "Chronic Hypertension (on medication)", "m12": "Cardiac Disease — NYHA Class III / IV or previous cardiac surgery", "m13": "BMI ≥40 kg/m²", "m14": "Epilepsy requiring anticonvulsant medication", "m15": "Severe Asthma (on step 4/5 therapy or recent hospitalization)", "m16": "Autoimmune Disease (SLE, APLS, Rheumatoid Arthritis, IBD)", "m17": "HIV Infection", "m18": "Hepatitis B (HBV) or Hepatitis C (HCV) Infection", "m19": "Known Hemoglobinopathy (Sickle Cell Disease, Thalassemia Major)", "m20": "Thrombophilia or history of VTE / PE", "m21": "Current VTE / PE", "m22": "Renal Disease — moderate to severe (Stage 2–5)", "m23": "Thyroid disease — hyperthyroidism / thyrotoxicosis / thyroid nodules", "m24": "Psychiatric disorder (on medication or history of severe illness)", "m25": "Multiple Sclerosis", "m26": "Cystic Fibrosis", "m27": "Malignant Disease (current or recent)", "m28": "Severe Hepatic Disease", "m29": "Previous bariatric surgery"};
+const FX_SRC={p22:1,p23:1,p24:1};
+const FX_EN={"p22":"Suspected placental abruption","p23":"Eclamptic seizure","p24":"Cord prolapse","o1": "Previous baby <2.5 kg or SGA (<5th centile)", "o2": "Previous baby >4.5 kg with complications", "o3": "Previous Caesarean Section (×1, lower segment)", "o4": "Previous surgery on reproductive tract (cerclage, septum removal)", "o5": "Previous late preterm birth (34–36⁺⁶ weeks)", "o6": "Previous cervical surgery (cone biopsy, LLETZ)", "o7": "Previous stillbirth or neonatal death", "o8": "History of 3+ consecutive miscarriages or mid-trimester loss (16–24 wks)", "o9": "Previous severe pre-eclampsia, HELLP syndrome, or eclampsia", "o10": "Previous classical CS, T-incision, or myomectomy involving uterine cavity", "o11": "Previous puerperal psychosis", "o12": "Rhesus isoimmunization or other significant red cell antibodies", "o13": "Inherited disorders in the family or previous baby with congenital anomalies", "o14": "History of blood transfusion reaction", "o15": "History of recurrent APH or PPH (≥2 episodes)", "o16": "Previous preterm birth (<34 weeks)", "p1": "Multiple pregnancy — Dichorionic (DCDA) twins", "p2": "Maternal age <18 years", "p3": "Maternal age 35–39 years", "p4": "Vaginal bleeding in current pregnancy (stable)", "p5": "Pelvic mass with pregnancy", "p6": "BP ≥140/90 mmHg at booking or during ANC visits", "p7": "Gestational Diabetes — diet-controlled", "p8": "Suspected SGA / IUGR", "p9": "Placenta previa — minor, no previous CS", "p10": "IVF / assisted conception pregnancy", "p11": "Malpresentation after 36 weeks", "p12": "Multiple pregnancy — Monochorionic twins or triplets+", "p13": "Maternal age ≥40 years", "p14": "Vaginal bleeding with hemodynamic instability", "p15": "BP ≥160/110 mmHg or hypertension with proteinuria/symptoms", "p16": "Gestational Diabetes — insulin-requiring", "p17": "Confirmed severe IUGR (<3rd centile or absent EDF)", "p18": "Placenta previa — major, or with previous CS / accreta spectrum", "p19": "Infection screening positive (HIV, HBV, HCV, Syphilis)", "p20": "Fetal anomalies detected on ultrasound", "p21": "Isoimmunization or positive antibodies in current pregnancy", "m1": "Chronic Hypertension (well-controlled, no medication, no end-organ damage)", "m2": "Cardiac Disease — NYHA Class I / II", "m3": "BMI <18 kg/m²", "m4": "BMI 30.0–39.9 kg/m²", "m5": "Renal Disease — mild (Stage 1, eGFR >90)", "m6": "Thyroid disease — stable hypothyroidism on levothyroxine", "m7": "Breast lump requiring investigation", "m8": "Female Genital Mutilation (FGM)", "m9": "Women with physical or learning disabilities", "m10": "Pre-existing Diabetes Mellitus (Type 1 or Type 2)", "m11": "Chronic Hypertension (on medication)", "m12": "Cardiac Disease — NYHA Class III / IV or previous cardiac surgery", "m13": "BMI ≥40 kg/m²", "m14": "Epilepsy requiring anticonvulsant medication", "m15": "Severe Asthma (on step 4/5 therapy or recent hospitalization)", "m16": "Autoimmune Disease (SLE, APLS, Rheumatoid Arthritis, IBD)", "m17": "HIV Infection", "m18": "Hepatitis B (HBV) or Hepatitis C (HCV) Infection", "m19": "Known Hemoglobinopathy (Sickle Cell Disease, Thalassemia Major)", "m20": "Thrombophilia or history of VTE / PE", "m21": "Current VTE / PE", "m22": "Renal Disease — moderate to severe (Stage 2–5)", "m23": "Thyroid disease — hyperthyroidism / thyrotoxicosis / thyroid nodules", "m24": "Psychiatric disorder (on medication or history of severe illness)", "m25": "Multiple Sclerosis", "m26": "Cystic Fibrosis", "m27": "Malignant Disease (current or recent)", "m28": "Severe Hepatic Disease", "m29": "Previous bariatric surgery"};
 const SEC_EN={o:'Obstetric History',p:'Current Pregnancy',m:'Medical Conditions'};
 const E=t=>'<span class="en1" lang="en" dir="ltr">'+t+'</span>';
 const ERR_EN={'رقم الهوية 10 أرقام ويبدأ بـ 1 أو 2':'ID must be 10 digits starting with 1 or 2','اكتب اسم المريضة الثلاثي':'Enter the patient full name (at least 3 parts)','رقم الجوال يبدأ بـ 05 ومن 10 أرقام':'Mobile must start with 05 and be 10 digits','اختر الجنسية':'Select nationality','أدخل تاريخ الميلاد كاملًا وصحيحًا':'Enter a complete, valid date of birth','اختر المدينة/المحافظة والمستشفى':'Select city and hospital','اختر عامل خطورة واحدًا على الأقل. إذا لا يوجد عامل خطورة تستمر متابعتها في الرعاية الأولية':'Select at least one risk factor. With no risk factor, care continues at PHC','عمر الحمل بين 4 و42 أسبوعًا':'Gestational age must be 4–42 weeks','المرفقات حتى 5 ملفات':'Up to 5 attachments','كل ملف أقل من 10 ميجا':'Each file under 10 MB','المرفقات صور أو PDF فقط':'Attachments: images or PDF only'};
@@ -265,6 +269,7 @@ const dlOf=r=>(r.createdAt||0)+URG[r.urg||'routine'][2];
 const apTs=a=>new Date(a.date+'T'+(a.time||'00:00')).getTime();
 function dlMet(r){if(r.status==='rejected')return null;const a=apptsOf(r)[0];if(a)return apTs(a)<=dlOf(r);if(r.status==='new')return Date.now()<=dlOf(r)?null:false;return null}
 function clsCard(r){
+  if(isEm(r))return '<div class="banner em" role="note"><div class="b2"><span class="ub">طارئة · Emergency</span> حُوّلت إلى طوارئ '+esc(r.hospital)+'</div><div class="b3">'+esc(fdt(r.emAt||r.createdAt))+' · اتصال مسبق بالمستشفى: <b>'+(r.emCalled?'نعم':'لا')+'</b>'+(r.confirmedAt?' · التأكيد: '+esc(fdt(r.confirmedAt))+(r.confirmedBy?' ('+esc(r.confirmedBy)+')':''):'')+'</div></div>';
   if(!r.cls)return '';
   const u=URG[r.urg||'routine'],d=dlOf(r),open=r.status==='new',over=open&&Date.now()>d;
   const left=open?(over?'<b class="over">تجاوز المهلة</b>':'متبقٍ '+((d-Date.now())/H>=48?Math.ceil((d-Date.now())/H/24)+' يوم':Math.max(1,Math.round((d-Date.now())/H))+' ساعة')):'';
@@ -314,9 +319,15 @@ function readPrior(bg,err){
 }
 const priorLog=p=>'سُجّل الملف السابق: '+(p.hasFile?'لها ملف'+(p.visits.length?'، '+p.visits.length+' مراجعات سابقة (لم تحضر '+p.visits.filter(v=>v.result==='noshow').length+')':''):'لا يوجد ملف');
 
+const isEm=r=>r.kind==='em';
+const EMS={emergency:'بانتظار تأكيد الوصول',em_arrived:'وصلت الطوارئ',em_absent:'لم تصل الطوارئ'};
+const emFx=r=>(r.factors||[]).filter(id=>FX[id]&&FX[id].u==='E');
 function statusOf(r){
   const n=apptsOf(r).length;
   switch(r.status){
+    case 'emergency':{const h=(Date.now()-(r.emAt||r.createdAt))/H;return ['طارئة · '+EMS.emergency+(h>2?' · '+Math.round(h)+' ساعة':''),'p-bad']}
+    case 'em_arrived':return ['طارئة · '+EMS.em_arrived,'p-good'];
+    case 'em_absent':return ['طارئة · '+EMS.em_absent,'p-bad'];
     case 'new':{const h=(Date.now()-r.createdAt)/H;return h>24?['متأخر · '+Math.round(h)+' ساعة','p-bad']:['بانتظار الرد','p-new']}
     case 'booked':return ['محجوز · الموعد '+n,'p-new'];
     case 'attended':return ['حضرت الموعد '+n,'p-good'];
@@ -449,13 +460,16 @@ function tabsFor(){
   if(me.role==='carelink'){
     const nw=s.filter(r=>r.status==='new'),late=nw.some(r=>(Date.now()-r.createdAt)/H>24);
     const today=ymd(Date.now()),due=s.filter(r=>r.status==='booked'&&lastAppt(r)&&lastAppt(r).date<=today).length+s.filter(r=>r.status==='attended').length;
-    return [['inbox','الوارد',nw.length,late],['appts','المواعيد',due],['noshow','بعد الغياب',s.filter(r=>r.status==='noshow').length,s.some(r=>r.status==='noshow')],['all','كل الحالات'],['lookup','استعلام بالهوية'],['rep','التقارير']];
+    const emP=s.filter(r=>r.status==='emergency').length,emT=['em','الطوارئ',emP,emP>0];
+    const t=[['inbox','الوارد',nw.length,late],['appts','المواعيد',due],['noshow','بعد الغياب',s.filter(r=>r.status==='noshow').length,s.some(r=>r.status==='noshow')],['all','كل الحالات'],['lookup','استعلام بالهوية'],['rep','التقارير']];
+    if(emP)t.unshift(emT);else t.splice(3,0,emT);
+    return t;
   }
   const base=[['rep','التقارير والمؤشرات'],['all','كل الحالات',s.length],['lookup','استعلام بالهوية']];
   return me.role==='host'?[['users','المستخدمون']].concat(base,[['ents','الجهات والعيادات']]):base;
 }
 function titleFor(){return {new:'طلب إحالة جديد',mine:'طلباتي',inbox:'الطلبات الواردة',appts:'المواعيد وتسجيل الحضور',noshow:'التواصل بعد الغياب',all:'كل الحالات',rep:'التقارير ومؤشرات الأداء',lookup:'الاستعلام عن التزام المريضة',users:'إدارة المستخدمين',ents:'الجهات والعيادات'}[tab]||''}
-function viewHtml(){return {new:newFormHtml,mine:mineHtml,inbox:inboxHtml,appts:apptsHtml,noshow:noshowHtml,all:allHtml,rep:repHtml,lookup:lookupHtml,users:usersHtml,ents:entsHtml}[tab]()}
+function viewHtml(){return {new:newFormHtml,mine:mineHtml,inbox:inboxHtml,em:emHtml,appts:apptsHtml,noshow:noshowHtml,all:allHtml,rep:repHtml,lookup:lookupHtml,users:usersHtml,ents:entsHtml}[tab]()}
 function bindView(){
   const v=$('#view');if(!v)return;
   if(tab==='new')bindNewForm();
@@ -522,19 +536,17 @@ function newFormHtml(){
   +'<div class="fld"><label for="pid">رقم الهوية أو الإقامة '+E('National ID / Iqama')+'</label><input id="pid" inputmode="numeric" maxlength="10" placeholder="10 أرقام"></div><div id="pidinfo"></div>'
   +'<div class="fld"><label for="pname">اسم المريضة '+E('Patient name')+'</label><input id="pname" placeholder="الاسم الثلاثي أو الرباعي"></div>'
   +'<div class="fld"><label for="pphone">رقم الجوال '+E('Mobile')+'</label><input id="pphone" inputmode="tel" maxlength="10" placeholder="05XXXXXXXX"></div>'
-  +'<div class="fld"><span class="lg">الجنسية '+E('Nationality')+'</span>'+radios('nat',[['sa','سعودية '+E('Saudi')],['x','غير سعودية '+E('Non-Saudi')]])+'<select id="pnat" hidden aria-label="اختر الجنسية"><option value="">اختر الجنسية</option>'+NATS.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></div>'
+  +'<div class="fld"><span class="lg">الجنسية '+E('Nationality')+'</span>'+radios('nat',[['sa','سعودية '+E('Saudi')],['x','غير سعودية '+E('Non-Saudi')]])+'<select id="pnat" hidden aria-label="اختر الجنسية"><option value="">اختر الجنسية</option>'+NATS.map(x=>'<option value="'+esc(x)+'">'+esc(x)+(NATS_EN[x]?' · '+NATS_EN[x]:'')+'</option>').join('')+'</select></div>'
   +'<div class="fld"><span class="lg">تاريخ الميلاد '+E('Date of birth')+'</span>'+radios('cal',[['h','هجري '+E('Hijri')],['g','ميلادي '+E('Gregorian')]])+'<div class="dob"><select id="dd" aria-label="اليوم"></select><select id="dm" aria-label="الشهر"></select><select id="dy" aria-label="السنة"></select></div><span class="hint" id="agehint"></span></div>'
   +'<h2 class="sec">الإحالة '+E('Referral')+'</h2>'
   +'<div class="two-f"><div class="fld"><label for="pcity">المدينة/المحافظة '+E('City')+'</label><select id="pcity"><option value="">اختر المدينة/المحافظة</option>'+[...new Set(lists.cities.map(x=>x.city))].map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></div><div class="fld"><label for="phosp">المستشفى '+E('Hospital')+'</label><select id="phosp" disabled><option value="">اختر المدينة/المحافظة أولًا</option></select></div></div>'
   +'<div class="fld"><label for="pcl">العيادة '+E('Clinic')+'</label><select id="pcl">'+CLINICS.map(c=>'<option>'+esc(c.n)+'</option>').join('')+'<option disabled>عيادات أخرى (قريبًا)</option></select></div>'
-  +'<div class="fld"><span class="lg">نوع الحالة '+E('Case type')+'</span><div class="opts"><label class="opt"><input type="radio" name="svc" value="'+esc(CLINICS[0].svc[0])+'" checked>'+esc(CLINICS[0].svc[0])+'</label></div></div>'
   +'<div id="fxw"><div class="fld"><span class="lg">عوامل الخطورة: اختر كل ما ينطبق '+E('Risk factors: tick all that apply')+'</span><span class="hint">افتح القسم واختر. التصنيف والأولوية يظهران تلقائيًا. '+E('Open a section and tick. Level and urgency appear automatically.')+'</span>'
-  +FACTORS.map(([k,title,items])=>'<details class="fxs"><summary><span>'+esc(title)+' '+E(SEC_EN[k])+'</span><span class="cnt" data-sec="'+k+'"></span></summary>'+items.map(([id])=>{const f=FX[id],ag=AGE_FX[id];return '<label class="fxi"><input type="checkbox" value="'+id+'"'+(ag?' disabled':'')+'><span>'+esc(f.t)+(ag?' <small>(تلقائي من تاريخ الميلاد · auto from DOB)</small>':'')+(FX_EN[id]?'<span class="fxen" lang="en" dir="ltr">'+esc(FX_EN[id])+'</span>':'')+'</span><span class="tags">'+tagHtml(f)+'</span></label>'}).join('')+'<div class="fxdone"><button class="btn sm" type="button">تم · Done</button></div></details>').join('')
+  +FACTORS.map(([k,title,items])=>'<details class="fxs"><summary><span>'+esc(title)+' '+E(SEC_EN[k])+'</span><span class="cnt" data-sec="'+k+'"></span></summary>'+items.map(([id])=>{const f=FX[id],ag=AGE_FX[id];return '<label class="fxi"><input type="checkbox" value="'+id+'"'+(ag?' disabled':'')+'><span>'+esc(f.t)+(ag?' <small>(تلقائي من تاريخ الميلاد · auto from DOB)</small>':'')+(FX_EN[id]?'<span class="fxen" lang="en" dir="ltr">'+esc(FX_EN[id])+'</span>':'')+(FX_SRC[id]?'<small class="fxsrc">من جدول الاستعجال في الدليل، ص 12 · CPG urgency table, p.12</small>':'')+'</span><span class="tags">'+tagHtml(f)+'</span></label>'}).join('')+'<div class="fxdone"><button class="btn sm" type="button">تم · Done</button></div></details>').join('')
   +'</div><div class="fld"><label for="pother">سبب آخر غير موجود في القائمة (اختياري) '+E('Other risk (optional)')+'</label><input id="pother" placeholder="اكتب التشخيص"></div>'
   +'<div class="fld"><label for="pga">عمر الحمل (أسبوع) '+E('Gestational age (weeks)')+'</label><input id="pga" inputmode="numeric" maxlength="2" placeholder="مثال 28"></div>'
   +'<div id="clsbox" aria-live="polite"></div></div>'
   +'<div class="fld"><label for="pfiles">المرفقات (اختياري) '+E('Attachments (optional)')+'</label><input type="file" id="pfiles" multiple accept="image/*,application/pdf"><span class="hint">صورة الهوية أو التقارير. حتى 5 ملفات، صور أو PDF، كل ملف أقل من 10 ميجا. '+E('ID copy or reports. Up to 5 files, images or PDF, each under 10 MB.')+'</span><ul class="flist" id="flist"></ul></div>'
-  +'<div class="note" role="note"><span>علامات طارئة (ضغط 160/110 مع أعراض، نزيف مع هبوط، اشتباه انفصال المشيمة، تشنج، هبوط الحبل السري، جلطة حالية): حوّلها للطوارئ مباشرة، لا عبر المنصة.'+E('Emergency signs (BP ≥160/110 with symptoms, bleeding with instability, suspected abruption, seizure, cord prolapse, current VTE/PE): send to the emergency department directly, not through the platform.')+'</span></div>'
   +'<div class="err" id="nferr" role="alert"></div><button class="btn wide" type="submit" id="nfsub">إرسال الطلب · Submit referral</button></form>';
 }
 function bindNewForm(){
@@ -556,10 +568,10 @@ function bindNewForm(){
     Object.entries(AGE_FX).forEach(([id,[a,z]])=>{const c=f.querySelector('#fxw input[value='+id+']');c.checked=age!=null&&age>=a&&age<z});
     FACTORS.forEach(([k,,items])=>{const n=items.filter(([id])=>f.querySelector('#fxw input[value='+id+']').checked).length;const s=f.querySelector('[data-sec='+k+']');s.textContent=n?n+' محدد':'';s.classList.toggle('on',!!n)});
     const c=classify(fx(),$('#pother').value.trim()),box=$('#clsbox'),sub=$('#nfsub');
-    if(!c){box.innerHTML='';sub.disabled=false;return}
-    if(c.em){box.innerHTML='<div class="alert em" role="alert"><b>حالة طارئة: لا تُرسل عبر المنصة.</b><br>حوّل المريضة فورًا إلى طوارئ أقرب مستشفى، واتصل بالمستشفى قبل وصولها.'+E('<b>Emergency: do not refer through the platform.</b> Transfer to the nearest emergency department now and call ahead.')+'</div>';sub.disabled=true;return}
+    if(!c){box.innerHTML='';sub.disabled=false;sub.textContent='إرسال الطلب · Submit referral';return}
+    if(c.em){{const sb2=$('#nfsub');if(sb2)sb2.textContent='توثيق التحويل للطوارئ · Document ED transfer'}box.innerHTML='<div class="alert em" role="alert"><b>حالة طارئة: حوّل المريضة فورًا إلى طوارئ المستشفى، واتصل بالمستشفى قبل وصولها، ثم وثّق التحويل هنا.</b>'+E('<b>Emergency:</b> transfer to the hospital emergency department now, call ahead, then document the transfer here.')+'<div class="emq"><span class="lg">هل اتصلت بالمستشفى قبل التحويل؟ '+E('Called the hospital ahead?')+'</span><div class="opts inline"><label class="opt"><input type="radio" name="emcall" value="1">نعم '+E('Yes')+'</label><label class="opt"><input type="radio" name="emcall" value="0">لا '+E('No')+'</label></div><span class="hint">المستشفى المختار أعلاه هو طوارئ التحويل. '+E('The hospital selected above is the receiving ED.')+'</span></div></div>';sub.disabled=false;return}
     sub.disabled=false;
-    box.innerHTML='<div class="clsres '+(c.cls==='red'?'red':'amb')+'"><div><span class="lg">مستوى الرعاية '+E('Care level')+'</span><b>'+CLS[c.cls][0]+' '+E(c.cls==='red'?'RED':'AMBER')+'</b><span>'+(c.amber3?'تقييم استشاري لمرة واحدة (3 عوامل برتقالية فأكثر)'+E('One-time consultant assessment (3+ Amber factors)'):CLS[c.cls][1]+E(c.cls==='red'?'Specialist Care (Tertiary Center)':'Assisted Care (Secondary Hospital)'))+'</span></div><div><span class="lg">الأولوية '+E('Urgency')+'</span><b>'+URG[c.urg][0]+' '+E(c.urg==='urgent'?'URGENT':'ROUTINE')+'</b><span>'+URG[c.urg][1]+E(c.urg==='urgent'?'Within 24–72 hours':'Next available (≤2 weeks)')+'</span></div></div>';
+    {const sb2=$('#nfsub');if(sb2)sb2.textContent='إرسال الطلب · Submit referral'}box.innerHTML='<div class="clsres '+(c.cls==='red'?'red':'amb')+'"><div><span class="lg">مستوى الرعاية '+E('Care level')+'</span><b>'+CLS[c.cls][0]+' '+E(c.cls==='red'?'RED':'AMBER')+'</b><span>'+(c.amber3?'تقييم استشاري لمرة واحدة (3 عوامل برتقالية فأكثر)'+E('One-time consultant assessment (3+ Amber factors)'):CLS[c.cls][1]+E(c.cls==='red'?'Specialist Care (Tertiary Center)':'Assisted Care (Secondary Hospital)'))+'</span></div><div><span class="lg">الأولوية '+E('Urgency')+'</span><b>'+URG[c.urg][0]+' '+E(c.urg==='urgent'?'URGENT':'ROUTINE')+'</b><span>'+URG[c.urg][1]+E(c.urg==='urgent'?'Within 24–72 hours':'Next available (≤2 weeks)')+'</span></div></div>';
   };
   fillDob();
   f.querySelectorAll('[name=cal]').forEach(x=>x.onchange=()=>{fillDob();upd()});
@@ -583,7 +595,7 @@ function bindNewForm(){
     e.preventDefault();
     const natv=f.querySelector('[name=nat]:checked').value,b=dob(),ids=fx(),other=$('#pother').value.trim(),c=classify(ids,other),files=[...fi.files];
     const cl=CLINICS.find(x=>x.n===$('#pcl').value)||CLINICS[0];
-    const v={nationalId:pid.value.trim(),patientName:$('#pname').value.trim(),phone:$('#pphone').value.trim(),nationality:natv==='sa'?'سعودية':pnat.value,ga:$('#pga').value.trim(),city:pc.value,hospital:ph.value,clinic:cl.n,service:f.querySelector('[name=svc]:checked').value};
+    const v={nationalId:pid.value.trim(),patientName:$('#pname').value.trim(),phone:$('#pphone').value.trim(),nationality:natv==='sa'?'سعودية':pnat.value,ga:$('#pga').value.trim(),city:pc.value,hospital:ph.value,clinic:cl.n,service:cl.svc[0]};
     const errs=[];
     if(!/^[12]\d{9}$/.test(v.nationalId))errs.push('رقم الهوية 10 أرقام ويبدأ بـ 1 أو 2');
     if(v.patientName.split(/\s+/).length<2)errs.push('اكتب اسم المريضة الثلاثي');
@@ -599,15 +611,17 @@ function bindNewForm(){
     if(files.some(x=>!/^image\/|application\/pdf/.test(x.type)))errs.push('المرفقات صور أو PDF فقط');
     $('#nferr').innerHTML=biErr(errs);
     if(errs.length)return;
-    if(c.em){$('#nferr').textContent='حالة طارئة: حوّلها للطوارئ مباشرة  ·  Emergency: send to ED directly';return}
+    const emc=f.querySelector('[name=emcall]:checked');
+    if(c.em&&!emc){$('#nferr').textContent='حدّد هل اتصلت بالمستشفى قبل التحويل\nSelect whether you called the hospital ahead';return}
     const dup=pid.dataset.dup?pid.dataset.dup.split('|'):null;
-    if(dup&&!f.dataset.dupok){$('#nferr').textContent='للمريضة إحالة مفتوحة في '+dup[0]+' (أرسلها '+dup[1]+'). اضغط إرسال مرة أخرى للتأكيد.\nAn open referral exists for this patient. Press submit again to confirm.';f.dataset.dupok='1';return}
-    const btn=$('#nfsub');btn.disabled=true;btn.textContent=files.length?'جارٍ رفع المرفقات…':'جارٍ الإرسال…';
+    if(dup&&!c.em&&!f.dataset.dupok){$('#nferr').textContent='للمريضة إحالة مفتوحة في '+dup[0]+' (أرسلها '+dup[1]+'). اضغط إرسال مرة أخرى للتأكيد.\nAn open referral exists for this patient. Press submit again to confirm.';f.dataset.dupok='1';return}
+    const btn=$('#nfsub');btn.disabled=true;btn.textContent=files.length?'جارٍ رفع المرفقات…':c.em?'جارٍ التوثيق…':'جارٍ الإرسال…';
     try{
       const up=[];for(const x of files){const u=await assets.upload(x);up.push({path:u.url.slice(3),name:x.name})}
       const doc={...v,ga,dob:b,factors:ids,otherRisk:other,cls:c.cls,amber3:c.amber3,urg:c.urg,risk:CLS[c.cls][0]+' · '+URG[c.urg][0],files:up,facType:(lists.facTypes||{})[me.entity]||'',dispensary:me.entity,doctor:me.name,createdBy:me.id,status:'new',createdAt:Date.now(),appts:[],contacts:[],history:[stamp('أُرسل الطلب من '+me.entity+' · التصنيف '+CLS[c.cls][0]+' · '+URG[c.urg][0])]};
+      if(c.em){doc.kind='em';doc.status='emergency';doc.emCalled=emc.value==='1';doc.emAt=Date.now();doc.history=[stamp('وُثّق تحويل طارئ إلى طوارئ '+v.hospital+' · السبب: '+emFx({factors:ids}).map(id=>FX[id].t).join('، ')+' · اتصال مسبق: '+(doc.emCalled?'نعم':'لا'))]}
       const {error}=await sb.from('referrals').insert({doc});if(error)throw error;
-      await loadRefs();toast('أُرسل الطلب إلى '+v.hospital);tab='mine';render();
+      await loadRefs();toast(c.em?'وُثّق التحويل إلى طوارئ '+v.hospital:'أُرسل الطلب إلى '+v.hospital);tab='mine';render();
     }catch(err){btn.disabled=false;btn.textContent='إرسال الطلب';toast(err&&err.code==='quota_exceeded'?'امتلأت قاعدة البيانات التجريبية':'لم يُرسل الطلب، حاول مرة أخرى')}
   };
 }
@@ -625,6 +639,14 @@ function mineHtml(){
 
 /* ---------- care link ---------- */
 const B=(act,r,label,cls)=>'<button class="btn'+(cls?' '+cls:'')+'" data-act="'+act+'" data-id="'+esc(r.id)+'">'+label+'</button>';
+function emHtml(){
+  const s=scoped().filter(isEm).sort((a,b)=>(b.emAt||b.createdAt)-(a.emAt||a.createdAt));
+  const pend=s.filter(r=>r.status==='emergency'),abs=s.filter(r=>r.status==='em_absent'),done=s.filter(r=>r.status==='em_arrived').slice(0,20);
+  return '<div class="info" style="margin-bottom:10px">حالات حوّلها المستوصف لطوارئ المستشفى مباشرة. أكّد وصولها من سجل الطوارئ.</div>'
+  +'<h2 class="sec">بانتظار تأكيد الوصول ('+pend.length+')</h2>'+(pend.length?'<div class="grid two">'+pend.map(r=>caseCard(r,B('emok',r,'وصلت الطوارئ','good')+B('emno',r,'لم تصل','bad'))).join('')+'</div>':'<div class="empty">لا حالات طارئة بانتظار التأكيد.</div>')
+  +(abs.length?'<h2 class="sec">لم تصل ('+abs.length+')</h2><div class="grid two">'+abs.map(r=>caseCard(r,B('emok',r,'وصلت لاحقًا','alt'))).join('')+'</div>':'')
+  +(done.length?'<h2 class="sec">وصلت (آخر '+done.length+')</h2><div class="grid two">'+done.map(r=>caseCard(r)).join('')+'</div>':'');
+}
 function inboxHtml(){
   const s=scoped().filter(r=>r.status==='new').sort((a,b)=>dlOf(a)-dlOf(b));
   const late=s.filter(r=>(Date.now()-r.createdAt)/H>24).length;
@@ -655,7 +677,7 @@ function filtersHtml(withStatus){
   const opt=(o,cur)=>'<option value="'+esc(o[0])+'"'+(cur===o[0]?' selected':'')+'>'+esc(o[1])+'</option>';
   return '<div class="filters"><div class="fld"><label for="fp">الفترة</label><select id="fp">'+[['all','كل الفترات'],['7','آخر 7 أيام'],['30','آخر 30 يومًا'],['90','آخر 3 أشهر']].map(o=>opt(o,flt.period)).join('')+'</select></div>'
   +'<div class="fld"><label for="fe">الجهة</label><select id="fe">'+ents.map(o=>opt(o,flt.ent)).join('')+'</select></div>'
-  +(withStatus?'<div class="fld"><label for="fs">الحالة</label><select id="fs">'+[['all','الكل'],['new','بانتظار الرد'],['booked','محجوز'],['attended','حضرت'],['noshow','لم تحضر'],['closed','مغلقة'],['rejected','مردود']].map(o=>opt(o,flt.status)).join('')+'</select></div><div class="fld"><label for="fq">بحث</label><input id="fq" value="'+esc(flt.q)+'" placeholder="الاسم أو الهوية"></div>':'')
+  +(withStatus?'<div class="fld"><label for="fs">الحالة</label><select id="fs">'+[['all','الكل'],['new','بانتظار الرد'],['booked','محجوز'],['attended','حضرت'],['noshow','لم تحضر'],['closed','مغلقة'],['rejected','مردود'],['emergency','طارئة · بانتظار التأكيد'],['em_arrived','طارئة · وصلت'],['em_absent','طارئة · لم تصل']].map(o=>opt(o,flt.status)).join('')+'</select></div><div class="fld"><label for="fq">بحث</label><input id="fq" value="'+esc(flt.q)+'" placeholder="الاسم أو الهوية"></div>':'')
   +'<button class="btn alt" id="csv" type="button">تصدير Excel</button></div>';
 }
 function filtered(withStatus){
@@ -695,8 +717,23 @@ async function exportCsv(s){
 }
 
 /* ---------- reports ---------- */
+function emRep(e){
+  if(!e.length)return '<h2 class="sec">الحالات الطارئة</h2><div class="empty">لا حالات طارئة موثقة في هذه الفترة.</div>';
+  const arr=e.filter(r=>r.status==='em_arrived').length,abs=e.filter(r=>r.status==='em_absent').length,pend=e.filter(r=>r.status==='emergency'),old=pend.filter(r=>Date.now()-(r.emAt||r.createdAt)>24*H).length;
+  const conf=e.filter(r=>r.confirmedAt),avg=conf.length?Math.round(conf.reduce((a,r)=>a+(r.confirmedAt-(r.emAt||r.createdAt)),0)/conf.length/H*10)/10:null;
+  const called=e.filter(r=>r.emCalled).length;
+  const row=(l,v)=>'<tr><td>'+esc(l)+'</td><td class="n">'+v+'</td></tr>';
+  const grp=(key,names)=>names.map(nm=>{const g=e.filter(r=>r[key]===nm);return g.length?'<tr><td>'+esc(nm)+'</td><td class="n">'+g.length+'</td><td class="n">'+g.filter(r=>r.status==='em_arrived').length+'</td><td class="n">'+g.filter(r=>r.status==='em_absent').length+'</td><td class="n">'+g.filter(r=>r.status==='emergency').length+'</td></tr>':''}).join('');
+  const why={};e.forEach(r=>emFx(r).forEach(id=>{why[id]=(why[id]||0)+1}));
+  const th='<thead><tr><th>الجهة</th><th>حالات</th><th>وصلت</th><th>لم تصل</th><th>بانتظار</th></tr></thead>';
+  return '<h2 class="sec">الحالات الطارئة ('+e.length+')</h2>'+(old?'<div class="alert" role="alert">'+old+' حالة طارئة لم يُؤكَّد وصولها منذ أكثر من 24 ساعة</div>':'')
+  +'<div class="card scroll"><table><tbody>'+row('حالات طارئة موثقة',e.length)+row('وصلت الطوارئ',arr+' ('+pct(arr,arr+abs)+')')+row('لم تصل',abs)+row('بانتظار تأكيد الوصول',pend.length)+row('اتصال مسبق بالمستشفى',called+' من '+e.length)+row('متوسط مدة التأكيد',avg==null?'—':avg+' ساعة')+'</tbody></table></div>'
+  +'<h2 class="sec">الطوارئ حسب المستشفى</h2><div class="card scroll"><table>'+th+'<tbody>'+grp('hospital',lists.hospitals)+'</tbody></table></div>'
+  +(me.role!=='dispensary'?'<h2 class="sec">الطوارئ حسب المستوصف</h2><div class="card scroll"><table>'+th+'<tbody>'+grp('dispensary',lists.dispensaries)+'</tbody></table></div>':'')
+  +'<h2 class="sec">أسباب التحويل للطوارئ</h2><div class="card scroll"><table><thead><tr><th>العلامة الطارئة</th><th>حالات</th></tr></thead><tbody>'+Object.entries(why).sort((a,b)=>b[1]-a[1]).map(([id,n])=>row(FX[id].t,n)).join('')+'</tbody></table></div>';
+}
 function repHtml(){
-  const s=filtered(false),n=s.length;
+  const sAll=filtered(false),s=sAll.filter(r=>!isEm(r)),n=s.length;
   const rej=s.filter(r=>r.status==='rejected').length,pend=s.filter(r=>r.status==='new').length;
   const resp=s.filter(r=>r.firstResponseAt),in24=resp.filter(r=>r.firstResponseAt-r.createdAt<=24*H).length;
   const avgH=resp.length?Math.round(resp.reduce((a,r)=>a+(r.firstResponseAt-r.createdAt),0)/resp.length/H):null;
@@ -737,6 +774,7 @@ function repHtml(){
   if(byN.length)html+='<h2 class="sec">حسب رقم الموعد</h2><div class="card scroll"><table><thead><tr><th>الموعد</th><th>محجوز</th><th>حضرت</th><th>لم تحضر</th></tr></thead><tbody>'+byN.map(x=>'<tr><td>الموعد '+(x.i+1)+'</td><td class="n">'+x.n+'</td><td class="n">'+x.ok+'</td><td class="n">'+x.no+'</td></tr>').join('')+'</tbody></table></div>';
   const byWho=Object.entries(BY).map(([k,l])=>{const g=cs.filter(x=>x.by===k);return {l,n:g.length,reb:g.filter(x=>x.outcome==='rebook').length}}).filter(x=>x.n);
   html+='<h2 class="sec">التواصل بعد الغياب</h2>'+(byWho.length?'<div class="card scroll"><table><thead><tr><th>الجهة المتواصلة</th><th>مرات التواصل</th><th>جُدّد الموعد</th></tr></thead><tbody>'+byWho.map(x=>'<tr><td>'+esc(x.l)+'</td><td class="n">'+x.n+'</td><td class="n">'+x.reb+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">لا تواصل مسجل في هذه الفترة.</div>');
+  html+=emRep(sAll.filter(isEm));
   const reasons={};cs.forEach(x=>{reasons[x.reason]=(reasons[x.reason]||0)+1});
   const rs=Object.entries(reasons).sort((a,b)=>b[1]-a[1]);
   if(rs.length)html+='<h2 class="sec">أسباب الغياب</h2><div class="card">'+rs.map(([k,v])=>'<div style="display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:8px;align-items:center;margin:6px 0"><div><div style="font-size:14px">'+esc(k)+'</div><div class="bar"><i style="width:'+Math.round(v/rs[0][1]*100)+'%"></i></div></div><b class="n" style="color:var(--brand)">'+v+'</b></div>').join('')+'</div>';
@@ -792,7 +830,7 @@ function entsHtml(){
   return '<form class="f" id="ef" novalidate><div class="info">اكتب كل جهة في سطر. تظهر القوائم مباشرة في نموذج الإحالة وعند إضافة المستخدمين.</div>'
   +ta('eh','المدن/المحافظات والمستشفيات',lists.cities.map(x=>x.city+': '+x.hospital),'اكتب في كل سطر: المدينة/المحافظة: اسم المستشفى. الطبيب يختار المدينة/المحافظة فتظهر له مستشفياتها.')
   +ta('ed','المنشآت المحيلة (المستوصفات)',lists.dispensaries,'المنشآت المرتبطة بالمنصة')
-  +'<div class="info">العيادات: <b>'+esc(CLINICS.map(c=>c.n+' ('+c.svc.join('، ')+')').join(' · '))+'</b>. تُضاف عيادات أخرى عند التوسع. نوع كل منشأة (خاص، حكومي، عسكري) يُحدد عند إضافة مستخدمها.</div>'
+  +'<div class="info">العيادات: <b>'+esc(CLINICS.map(c=>c.n).join(' · '))+'</b>. تُضاف عيادات أخرى عند التوسع. نوع كل منشأة (خاص، حكومي، عسكري) يُحدد عند إضافة مستخدمها.</div>'
   +'<div class="note">تعديل اسم جهة لا يغيّر الحالات المسجلة باسمها القديم.</div><div class="err" id="eerr" role="alert"></div><button class="btn wide" type="submit">حفظ القوائم</button></form>';
 }
 function bindEnts(){
@@ -827,6 +865,7 @@ function apptFields(d,t){
 const readAppt=err=>{const date=$('#ad').value,time=$('#at').value;if(!date||!time){err('أدخل تاريخ الموعد ووقته');return null}if(date<ymd(Date.now())){err('تاريخ الموعد لا يكون في الماضي');return null}return {date,time}};
 function doAct(act,id){
   const r=refs.find(x=>x.id===id);if(!r)return;
+  if(act==='emok'||act==='emno'){const ok=act==='emok';save(id,{status:ok?'em_arrived':'em_absent',confirmedAt:Date.now(),confirmedBy:me.name},ok?'تأكيد: وصلت الطوارئ':'تأكيد: لم تصل الطوارئ').then(d=>{if(d)toast(ok?'سُجّل وصولها للطوارئ':'سُجّل أنها لم تصل')});return}
   const ap=apptsOf(r).map(a=>({...a})),n=ap.length;
   if(act==='att'||act==='nos'){
     const a=ap[n-1];a.result=act==='att'?'attended':'noshow';a.markedAt=Date.now();a.markedBy=me.name;
@@ -839,7 +878,7 @@ function doAct(act,id){
   if(act==='book'){
     const edit=r.status==='booked',cur=edit?ap[n-1]:null,num=edit?n:n+1,was=cur?cur.date+' '+fmtTime(cur.time):'';
     const askPrior=!edit&&n===0&&!r.prior;
-    const bbg=sheet(head(r,edit?'تأجيل أو تعديل الموعد '+n:'حجز الموعد '+num)+'<p class="meta" style="margin:0">'+esc(r.clinic||lists.clinics[0])+' · '+esc(r.service||'')+' · '+esc(r.hospital)+'</p>'+(askPrior?priorFields():'')+(num===1&&r.cls?'<div class="info">الأولوية: <b>'+URG[r.urg||'routine'][0]+'</b> ('+URG[r.urg||'routine'][1]+'). يُفضّل أن يكون الموعد قبل <b>'+esc(fdt(dlOf(r)))+'</b></div>':'')+'<p class="lg" style="margin:0">'+(askPrior?'الموعد الأول (إذا كان لها موعد قائم في المستشفى أدخله هنا)':'الموعد')+'</p>'+apptFields(cur&&cur.date,cur&&cur.time)
+    const bbg=sheet(head(r,edit?'تأجيل أو تعديل الموعد '+n:'حجز الموعد '+num)+'<p class="meta" style="margin:0">'+esc(r.clinic||lists.clinics[0])+(r.service&&r.service!==r.clinic?' · '+esc(r.service):'')+' · '+esc(r.hospital)+'</p>'+(askPrior?priorFields():'')+(num===1&&r.cls?'<div class="info">الأولوية: <b>'+URG[r.urg||'routine'][0]+'</b> ('+URG[r.urg||'routine'][1]+'). يُفضّل أن يكون الموعد قبل <b>'+esc(fdt(dlOf(r)))+'</b></div>':'')+'<p class="lg" style="margin:0">'+(askPrior?'الموعد الأول (إذا كان لها موعد قائم في المستشفى أدخله هنا)':'الموعد')+'</p>'+apptFields(cur&&cur.date,cur&&cur.time)
       +(assets?'<div class="fld"><label for="ai">صورة الموعد (اختياري)</label><input type="file" id="ai" accept="image/*"></div>':'')
       +'<label class="check"><input type="checkbox" id="an"><span>تواصلتُ مع المريضة وأبلغتها بالموعد</span></label>'
       +'<div class="fld"><label for="bn">ملاحظات (اختياري)</label><textarea id="bn" placeholder="مثال: طلبت موعدًا صباحيًا، أو تحتاج مرافقة">'+esc(cur&&cur.note||'')+'</textarea></div>',
