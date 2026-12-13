@@ -102,6 +102,10 @@ form.f{display:grid;gap:12px;max-width:560px}
 .fxs summary .en1{font-size:.78em}
 .err{white-space:pre-line}
 .attrow{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0}.linkbtn{background:none;border:0;color:var(--blue);text-decoration:underline;cursor:pointer;padding:4px 0;font:inherit;font-size:13px}.opt.ack{align-items:flex-start;font-size:13.5px;line-height:1.7}.opt.ack input{margin-top:5px}
+.req{color:var(--bad);font-weight:400;font-size:.85em}
+.sigbox.need{border-color:#e08a8a;background:rgba(214,69,69,.05)}.sigbox.done{border-style:solid;border-color:#48AD48;background:rgba(72,173,72,.06)}
+.sheet .bad{outline:2px solid var(--bad);outline-offset:2px;border-radius:8px}
+.sheet #sherr{font-size:15px;font-weight:700;margin-top:8px}
 .sigbox{border:1px dashed var(--line);border-radius:8px;min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px}.sigbox img{height:56px;max-width:60%;background:#fff;border-radius:4px}
 .sigov{position:fixed;inset:0;z-index:40;background:rgba(12,36,64,.6);display:flex;align-items:center;justify-content:center;padding:10px}.sigwrap{background:var(--card);border-radius:14px;padding:14px;width:min(720px,100%)}.sigwrap canvas{display:block;width:100%;height:min(55vh,300px);background:#fff;border:2px solid var(--line);border-radius:10px;touch-action:none}
 .emnote{color:var(--bad);font-weight:700;font-size:14px;margin:8px 0 0;text-align:center}.emnote .en1{display:block;color:var(--bad);opacity:.9;font-weight:400;margin-top:2px}
@@ -897,16 +901,31 @@ function minutesHtml(r,c){
   const m=c.minutes,a=apptsOf(r)[c.apptN-1]||{},base=location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'');
   const row=(k,v)=>'<tr><th>'+k+'</th><td>'+esc(v)+'</td></tr>';
   const no='NORA-'+String(r.id||'').slice(0,8).toUpperCase()+'-'+c.apptN;
-  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>محضر تعذّر التواصل '+no+'</title><style>@font-face{font-family:J;src:url("'+base+'fonts/JannaLT-Regular.ttf")}@font-face{font-family:J;font-weight:700;src:url("'+base+'fonts/JannaLT-Bold.ttf")}'
-  +'@page{size:A4;margin:14mm}body{font-family:J,Tahoma,sans-serif;color:#1a1a1a;font-size:13px;margin:0}header{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #15508A;padding-bottom:8px;margin-bottom:12px}header img{height:58px}h1{font-size:20px;color:#15508A;margin:0}.no{font-size:12px;color:#555}h2{font-size:14px;color:#15508A;margin:14px 0 6px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #c9d6e3;padding:6px 8px;text-align:right;vertical-align:top}th{background:#eef5fb;width:30%;font-weight:700}.grid th{width:auto}.ack{border:1px solid #c9d6e3;background:#fafcfe;padding:10px;line-height:1.9}.sig img{height:60px;max-width:220px}footer{margin-top:16px;font-size:11px;color:#555;border-top:1px solid #c9d6e3;padding-top:6px}</style></head><body>'
-  +'<header><div><h1>محضر تعذّر التواصل مع مريضة</h1><div class="no">رقم المحضر: '+no+'</div></div><img src="'+base+'img/logo-color.png" alt="تجمع الحدود الشمالية الصحي"></header>'
-  +'<h2>بيانات المريضة والإحالة</h2><table>'+row('اسم المريضة',r.patientName)+row('رقم الهوية',r.nationalId)+row('رقم الجوال المتصل عليه',m.phone)+row('المستوصف المحيل',r.dispensary)+row('المستشفى',r.hospital)+row('الموعد الفائت','الموعد '+c.apptN+': '+(a.date||'')+' '+fmtTime(a.time||''))+row('وقت تسجيل الغياب',fdt(c.noshowAt))+'</table>'
-  +'<h2>محاولات التواصل</h2><table class="grid"><thead><tr><th>#</th><th>التاريخ والوقت</th><th>الوسيلة</th><th>سبب تعذّر التواصل</th></tr></thead><tbody>'+m.attempts.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(fdt(x.at))+'</td><td>'+esc(x.via)+'</td><td>'+esc(x.why)+'</td></tr>').join('')+'</tbody></table>'
-  +'<h2>الإجراء المتخذ</h2><table>'+row('سبب الغياب',c.reason)+row('الإجراء',c.note)+'</table>'
+  const css='@font-face{font-family:J;src:url("'+base+'fonts/JannaLT-Regular.ttf")}@font-face{font-family:J;font-weight:700;src:url("'+base+'fonts/JannaLT-Bold.ttf")}'
+  +'*{box-sizing:border-box}html{background:#e9eef3}body{font-family:J,Tahoma,sans-serif;color:#1d2733;font-size:12.5px;line-height:1.6;margin:0}'
+  +'.bar{max-width:210mm;margin:16px auto 0;display:flex;justify-content:flex-start}.bar button{font:inherit;font-weight:700;background:#15508A;color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer}'
+  +'.page{position:relative;overflow:hidden;background:#fff;width:210mm;min-height:297mm;margin:12px auto 24px;padding:16mm 15mm 14mm;box-shadow:0 2px 14px rgba(0,0,0,.12)}'
+  +'.wave{position:absolute;left:0;right:0;bottom:0;height:34mm;background:url("'+base+'img/wave-white.png") center/cover no-repeat;opacity:.08;filter:invert(1);pointer-events:none}'
+  +'header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:10px;border-bottom:2.5px solid #15508A}'
+  +'header img{height:17mm;width:auto}h1{font-size:19px;color:#15508A;margin:0 0 2px}.no{font-size:11.5px;color:#5b6876}.no b{color:#1d2733;direction:ltr;unicode-bidi:isolate}'
+  +'h2{font-size:13.5px;color:#15508A;margin:14px 0 6px;padding-inline-start:8px;border-inline-start:3px solid #2FA9E0}'
+  +'table{width:100%;border-collapse:collapse}th,td{border:1px solid #d5dee8;padding:5px 9px;text-align:right;vertical-align:top}.kv th{background:#f1f6fb;width:34%;font-weight:700;color:#283A83}'
+  +'.grid thead th{background:#15508A;color:#fff;font-weight:700}.grid td.c{text-align:center;width:8%}'
+  +'.ack{border:1px solid #d5dee8;background:#f7fafd;padding:9px 12px;border-radius:6px}'
+  +'.sigs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}.sig{border:1px solid #d5dee8;border-radius:8px;padding:10px 12px}.sig .r{font-weight:700;color:#15508A;margin-bottom:4px}.sig .l{color:#5b6876;font-size:11.5px}.sig img{display:block;height:20mm;max-width:100%;margin:6px auto 0;object-fit:contain}'
+  +'footer{position:relative;margin-top:16px;padding-top:6px;border-top:1px solid #d5dee8;font-size:10.5px;color:#5b6876;display:flex;justify-content:space-between;gap:12px}'
+  +'footer span:last-child{white-space:nowrap}@media screen and (max-width:820px){.bar{margin:10px}.page{width:auto;min-height:auto;margin:8px;padding:6mm 5mm}.sigs{grid-template-columns:1fr}header img{height:13mm}}'
+  +'@page{size:A4;margin:0}@media print{html{background:#fff}.bar{display:none}.page{margin:0;box-shadow:none;width:auto;min-height:auto}.page{-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
+  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>محضر تعذّر التواصل '+no+'</title><style>'+css+'</style></head><body>'
+  +'<div class="bar"><button type="button" onclick="print()">طباعة / حفظ PDF</button></div><div class="page"><div class="wave"></div>'
+  +'<header><div><h1>محضر تعذّر التواصل مع مريضة</h1><div class="no">رقم المحضر: <b>'+no+'</b> · منصة نورا</div></div><img src="'+base+'img/logo-color.png" alt="تجمع الحدود الشمالية الصحي"></header>'
+  +'<h2>بيانات المريضة والإحالة</h2><table class="kv">'+row('اسم المريضة',r.patientName)+row('رقم الهوية',r.nationalId)+row('رقم الجوال المتصل عليه',m.phone)+row('المستوصف المحيل',r.dispensary)+row('المستشفى',r.hospital)+row('الموعد الفائت','الموعد '+c.apptN+': '+(a.date||'')+' · '+fmtTime(a.time||''))+row('وقت تسجيل الغياب',fdt(c.noshowAt))+'</table>'
+  +'<h2>محاولات التواصل</h2><table class="grid"><thead><tr><th>#</th><th>التاريخ والوقت</th><th>الوسيلة</th><th>سبب تعذّر التواصل</th></tr></thead><tbody>'+m.attempts.map((x,i)=>'<tr><td class="c">'+(i+1)+'</td><td>'+esc(fdt(x.at))+'</td><td>'+esc(x.via)+'</td><td>'+esc(x.why)+'</td></tr>').join('')+'</tbody></table>'
+  +'<h2>الإجراء المتخذ</h2><table class="kv">'+row('سبب الغياب',c.reason)+row('الإجراء',c.note)+'</table>'
   +'<h2>الإقرار</h2><div class="ack">'+esc(m.ack)+'</div>'
-  +'<h2>التوقيعات</h2><table class="grid"><thead><tr><th>الصفة</th><th>الاسم</th><th>المنشأة</th><th>التوقيع</th></tr></thead><tbody>'+m.signers.map(x=>'<tr><td>'+esc(x.role)+'</td><td>'+esc(x.name)+'</td><td>'+esc(m.entity)+'</td><td class="sig"><img src="'+esc(x.sig)+'" alt="توقيع"></td></tr>').join('')+'</tbody></table>'
-  +'<footer>سُجّل في منصة نورا بتاريخ '+esc(fdt(c.recordedAt))+' بواسطة '+esc(c.staff||'')+' · '+esc(m.entity)+'. وقت التسجيل من النظام.</footer>'
-  +'<script>Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,3000))]).then(()=>setTimeout(()=>print(),300))<\/script></body></html>';
+  +'<h2>التوقيعات</h2><div class="sigs">'+m.signers.map(x=>'<div class="sig"><div class="r">'+esc(x.role)+'</div><div>'+esc(x.name)+'</div><div class="l">'+esc(m.entity)+'</div><img src="'+esc(x.sig)+'" alt="توقيع"></div>').join('')+'</div>'
+  +'<footer><span>سُجّل في منصة نورا بتاريخ '+esc(fdt(c.recordedAt))+' بواسطة '+esc(c.staff||'')+' · '+esc(m.entity)+'. وقت التسجيل من النظام.</span><span>تجمع الحدود الشمالية الصحي</span></footer>'
+  +'</div><script>Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,3000))]).then(()=>setTimeout(()=>print(),400))<\/script></body></html>';
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-min]');if(!b)return;e.preventDefault();const [id,i]=b.dataset.min.split('|');const r=refs.find(x=>x.id===id);const c=r&&(r.contacts||[])[Number(i)];if(!c||!c.minutes)return;const w=window.open('','_blank');if(!w){toast('اسمح بالنوافذ المنبثقة لطباعة المحضر');return}w.document.open();w.document.write(minutesHtml(r,c));w.document.close()});
 function doAct(act,id){
@@ -959,8 +978,8 @@ function doAct(act,id){
       +'<div class="fld"><label for="nt">الإجراء المتخذ (إلزامي)</label><textarea id="nt" placeholder="مثال: اتصلت بها ووضحت أهمية المتابعة، ووعدت بالحضور"></textarea></div>'
       +'<div class="fld"><span class="lg">النتيجة</span><div class="opts">'+outs.map(([k,l],i)=>'<label class="opt"><input type="radio" name="oc" value="'+k+'"'+(i?'':' checked')+'>'+esc(l)+'</label>').join('')+'</div></div>'
       +'<div id="ur" hidden><h3 class="sec" style="margin:6px 0">محضر تعذّر التواصل</h3><p class="meta" style="margin:0 0 6px">الرقم المتصل عليه: <b dir="ltr">'+esc(r.phone)+'</b> · المنشأة: <b>'+esc(me.entity||'')+'</b></p><div id="atts"></div><button class="btn alt sm" type="button" id="addatt">+ إضافة محاولة</button>'
-      +'<label class="opt ack" style="margin-top:12px"><input type="checkbox" id="uack"><span>'+esc(MIN_ACK)+'</span></label>'
-      +['1','2'].map(k=>'<div class="signer"><p class="lg" style="margin:10px 0 4px">'+(k==='1'?'الموظف الأول':'الموظف الثاني')+'</p><div class="fld"><label for="u'+k+'n">الاسم</label><input id="u'+k+'n" value="'+(k==='1'?esc(me.name||''):'')+'" autocomplete="off"></div><div class="sigbox" id="u'+k+'s" data-k="'+k+'"><button type="button" class="btn alt sm sigbtn">وقّع هنا</button></div></div>').join('')
+      +'<label class="opt ack" id="uackl" style="margin-top:12px"><input type="checkbox" id="uack"><span>'+esc(MIN_ACK)+'</span></label>'
+      +['1','2'].map(k=>'<div class="signer"><p class="lg" style="margin:10px 0 4px">'+(k==='1'?'الموظف الأول':'الموظف الثاني')+'</p><div class="fld"><label for="u'+k+'n">الاسم <span class="req">(إلزامي)</span></label><input id="u'+k+'n" value="" autocomplete="off"></div><span class="lg">التوقيع <span class="req">(إلزامي)</span></span><div class="sigbox need" id="u'+k+'s" data-k="'+k+'"><span class="hint">لم يوقّع بعد</span><button type="button" class="btn alt sm sigbtn">وقّع هنا</button></div></div>').join('')
       +'</div>'
       +'<div id="rb"><p class="lg" style="margin:0">الموعد الجديد (رقم '+(n+1)+')</p>'+apptFields()+(assets?'<div class="fld" style="margin-top:10px"><label for="ai">صورة الموعد الجديد (اختياري)</label><input type="file" id="ai" accept="image/*"></div>':'')+'</div>',
     async(f,err)=>{
@@ -972,16 +991,20 @@ function doAct(act,id){
       const ns=ap[n-1];
       const c={apptN:n,by,at,reason,outcome,note,noshowAt:ns.markedAt||r.noshowAt,staff:me.name,recordedAt:Date.now()};
       if(outcome==='unreach'){
+        f.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'));
+        const fail=(el,m)=>{err(m);if(el){el.classList.add('bad');el.scrollIntoView({behavior:'smooth',block:'center'});const i=el.matches('input,select,textarea')?el:el.querySelector('input,select,button');if(i)setTimeout(()=>i.focus({preventScroll:true}),300)}return false};
         const rows=[...f.querySelectorAll('.attrow')].map(x=>({at:new Date(x.querySelector('.att-at').value).getTime(),via:x.querySelector('.att-via').value,why:x.querySelector('.att-why').value,other:(x.querySelector('.att-oth')||{}).value?.trim()||''}));
-        if(rows.length<2){err('سجّل محاولتين على الأقل');return false}
-        if(rows.some(x=>!(x.at>0))){err('أدخل تاريخ ووقت كل محاولة');return false}
-        if(rows.some(x=>x.at>Date.now()+60e3)){err('وقت المحاولة لا يكون في المستقبل');return false}
-        if(rows.some(x=>x.why==='أخرى'&&x.other.length<3)){err('اكتب سبب التعذّر في «أخرى»');return false}
-        if(!$('#uack').checked){err('ضع علامة الإقرار');return false}
+        if(rows.length<2)return fail($('#addatt'),'سجّل محاولتين على الأقل')
+        {const bi=rows.findIndex(x=>!(x.at>0));if(bi>=0)return fail(f.querySelectorAll('.att-at')[bi],'أدخل تاريخ ووقت كل محاولة')}
+        {const bi=rows.findIndex(x=>x.at>Date.now()+60e3);if(bi>=0)return fail(f.querySelectorAll('.att-at')[bi],'وقت المحاولة لا يكون في المستقبل')}
+        {const bi=rows.findIndex(x=>x.why==='أخرى'&&x.other.length<3);if(bi>=0)return fail(f.querySelectorAll('.att-oth')[bi],'اكتب سبب التعذّر في «أخرى»')}
+        if(!$('#uack').checked)return fail($('#uackl'),'ضع علامة الإقرار')
         const n1=$('#u1n').value.trim(),n2=$('#u2n').value.trim(),s1=SIGS['1'],s2=SIGS['2'];
-        if(n1.length<3||n2.length<3){err('اكتب اسم الموظفين');return false}
-        if(n1===n2){err('الموظف الثاني غير الموظف الأول');return false}
-        if(!s1||!s2){err('يلزم توقيع الموظفين');return false}
+        if(n1.length<3)return fail($('#u1n'),'اكتب اسم الموظف الأول')
+        if(!s1)return fail($('#u1s'),'يلزم توقيع الموظف الأول')
+        if(n2.length<3)return fail($('#u2n'),'اكتب اسم الموظف الثاني')
+        if(!s2)return fail($('#u2s'),'يلزم توقيع الموظف الثاني')
+        if(n1===n2)return fail($('#u2n'),'الموظف الثاني غير الموظف الأول')
         c.minutes={phone:r.phone,entity:me.entity||'',attempts:rows.map(x=>({at:x.at,via:x.via,why:x.why==='أخرى'?'أخرى: '+x.other:x.why})).sort((a,b)=>a.at-b.at),ack:MIN_ACK,signers:[{name:n1,sig:s1,role:'الموظف الأول'},{name:n2,sig:s2,role:'الموظف الثاني'}]};
       }
       const contacts=(r.contacts||[]).concat([c]);
@@ -998,8 +1021,9 @@ function doAct(act,id){
       d.querySelector('.att-del').onclick=()=>{if(bg.querySelectorAll('.attrow').length>2)d.remove()};
       return d};
     const atts=bg.querySelector('#atts');atts.append(attRow(),attRow());
+    bg.addEventListener('input',e=>{const x=e.target.closest('.bad');if(x)x.classList.remove('bad')});bg.addEventListener('change',e=>{const x=e.target.closest('.bad');if(x)x.classList.remove('bad')});
     bg.querySelector('#addatt').onclick=()=>{if(atts.children.length<5)atts.append(attRow())};
-    bg.querySelectorAll('.sigbox').forEach(b=>{const open=()=>sigPad(b.dataset.k,url=>{SIGS[b.dataset.k]=url;b.innerHTML='<img alt="التوقيع" src="'+url+'"><button type="button" class="btn alt sm sigbtn">إعادة التوقيع</button>';b.querySelector('.sigbtn').onclick=open});b.querySelector('.sigbtn').onclick=open});
+    bg.querySelectorAll('.sigbox').forEach(b=>{const open=()=>sigPad(b.dataset.k,url=>{SIGS[b.dataset.k]=url;b.classList.remove('need','bad');b.classList.add('done');b.innerHTML='<img alt="التوقيع" src="'+url+'"><button type="button" class="btn alt sm sigbtn">إعادة التوقيع</button>';b.querySelector('.sigbtn').onclick=open});b.querySelector('.sigbtn').onclick=open});
     const sync=()=>{const v=bg.querySelector('[name=oc]:checked').value;bg.querySelector('#rb').hidden=v!=='rebook';bg.querySelector('#ur').hidden=v!=='unreach'};
     bg.querySelectorAll('[name=oc]').forEach(x=>x.onchange=sync);sync();
   }
