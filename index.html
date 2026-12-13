@@ -101,6 +101,10 @@ form.f{display:grid;gap:12px;max-width:560px}
 .fxen{display:block;font-weight:400;font-size:12.5px;line-height:1.35;color:var(--mute);margin-top:2px;text-align:right}
 .fxs summary .en1{font-size:.78em}
 .err{white-space:pre-line}
+.attrow{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0}.linkbtn{background:none;border:0;color:var(--blue);text-decoration:underline;cursor:pointer;padding:4px 0;font:inherit;font-size:13px}.opt.ack{align-items:flex-start;font-size:13.5px;line-height:1.7}.opt.ack input{margin-top:5px}
+.sigbox{border:1px dashed var(--line);border-radius:8px;min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px}.sigbox img{height:56px;max-width:60%;background:#fff;border-radius:4px}
+.sigov{position:fixed;inset:0;z-index:40;background:rgba(12,36,64,.6);display:flex;align-items:center;justify-content:center;padding:10px}.sigwrap{background:var(--card);border-radius:14px;padding:14px;width:min(720px,100%)}.sigwrap canvas{display:block;width:100%;height:min(55vh,300px);background:#fff;border:2px solid var(--line);border-radius:10px;touch-action:none}
+.emnote{color:var(--bad);font-weight:700;font-size:14px;margin:8px 0 0;text-align:center}.emnote .en1{display:block;color:var(--bad);opacity:.9;font-weight:400;margin-top:2px}
 .emq{margin-top:10px}.emq .opts{margin-top:6px}.alert.em .opt{background:var(--card);color:var(--ink)}
 .fxsrc{display:block;font-size:11.5px;color:var(--mute);margin-top:2px}
 .err>div{margin-bottom:6px}.en1.blk{display:block;margin:1px 0 0;color:inherit;opacity:.85;text-align:right}.fxi .tags{display:flex;flex-direction:column;gap:3px;align-items:flex-end}
@@ -220,6 +224,9 @@ function classify(ids,other){
 const RISKS=['ارتفاع ضغط الحمل / تسمم الحمل','سكري الحمل أو سكري سابق','قيصرية سابقة','حمل متعدد','تأخر نمو الجنين','أمراض مزمنة (قلب، كلى، غدة)','سوابق ولادة مبكرة أو إجهاض متكرر','أخرى'];
 const BY={carelink:'الكير لينك',edu:'التثقيف الصحي'};
 const NOSHOW_REASONS=['مشكلة مواصلات','نسيت الموعد','الموعد غير مناسب','ظرف عائلي أو مرضي','رفضت المتابعة','لم يتم التواصل معها','أخرى'];
+const FAIL_WHY=['الهاتف مغلق','لا يوجد رد','الرقم غير صحيح أو غير مستخدم','الرقم خارج الخدمة أو غير متاح','رد شخص آخر ولم تتوفر المريضة','رفض الرد أو أُغلق الاتصال','أخرى'];
+const VIA=['اتصال','رسالة نصية','واتساب'];
+const MIN_ACK='نقرّ نحن الموقّعين أدناه بأنه جرى التواصل مع المريضة على الرقم المسجّل في الإحالة في المواعيد الموضحة أعلاه، وتعذّر الوصول إليها للأسباب المبيّنة، وأن المعلومات الواردة في هذا المحضر صحيحة.';
 const OUTCOMES={rebook:'جُدّد الموعد',refused:'رفضت المتابعة (تُغلق)',unreach:'تعذّر التواصل (تُغلق وتظهر للإدارة)',notneeded:'لا تحتاج الموعد: ولدت، أو راجعت الطوارئ، أو انتقلت (تُغلق)'};
 const CLOSE={refused:'رفضت المتابعة',unreach:'تعذّر التواصل',notneeded:'لا تحتاج الموعد',done:'اكتملت المتابعة'};
 const REJECTS=['بيانات غير مكتملة أو خاطئة','الحالة ليست حمل عالي الخطورة','تحويل لمستشفى آخر','أخرى'];
@@ -272,7 +279,7 @@ function clsCard(r){
   if(isEm(r))return '<div class="banner em" role="note"><div class="b2"><span class="ub">طارئة · Emergency</span> حُوّلت إلى طوارئ '+esc(r.hospital)+'</div><div class="b3">'+esc(fdt(r.emAt||r.createdAt))+' · اتصال مسبق بالمستشفى: <b>'+(r.emCalled?'نعم':'لا')+'</b>'+(r.confirmedAt?' · التأكيد: '+esc(fdt(r.confirmedAt))+(r.confirmedBy?' ('+esc(r.confirmedBy)+')':''):'')+'</div></div>';
   if(!r.cls)return '';
   const u=URG[r.urg||'routine'],d=dlOf(r),open=r.status==='new',over=open&&Date.now()>d;
-  const left=open?(over?'<b class="over">تجاوز المهلة</b>':'متبقٍ '+((d-Date.now())/H>=48?Math.ceil((d-Date.now())/H/24)+' يوم':Math.max(1,Math.round((d-Date.now())/H))+' ساعة')):'';
+  const left=open&&!isEm(r)?(over?'<b class="over">تجاوز المهلة</b>':'متبقٍ '+((d-Date.now())/H>=48?Math.ceil((d-Date.now())/H/24)+' يوم':Math.max(1,Math.round((d-Date.now())/H))+' ساعة')):'';
   if(isCL())return '<div class="banner '+(r.urg==='urgent'?'urg':'rout')+'" role="note">'+(r.amber3?'<div class="b1">يُحجز مع استشاري (تقييم لمرة واحدة)</div>':'')+'<div class="b2">'+u[0]+': '+u[1]+'</div><div class="b3">احجز قبل <b>'+esc(ymd(d))+'</b>'+(left?' · '+left:'')+'</div></div>';
   return '<div class="banner '+(r.cls==='red'?'lr':'la')+'" role="note"><div class="b1"><span class="lvl '+(r.cls==='red'?'red':'amb')+'">مستوى الرعاية: '+CLS[r.cls][0]+'</span> '+(r.amber3?'تقييم استشاري لمرة واحدة':CLS[r.cls][1])+'</div><div class="b2"><span class="ub">'+u[0]+'</span> '+u[1]+'</div><div class="b3">احجز قبل <b>'+esc(ymd(d))+'</b>'+(left?' · '+left:'')+'</div></div>';
 }
@@ -320,10 +327,12 @@ function readPrior(bg,err){
 const priorLog=p=>'سُجّل الملف السابق: '+(p.hasFile?'لها ملف'+(p.visits.length?'، '+p.visits.length+' مراجعات سابقة (لم تحضر '+p.visits.filter(v=>v.result==='noshow').length+')':''):'لا يوجد ملف');
 
 const isEm=r=>r.kind==='em';
+const emPending=r=>isEm(r)&&(r.status==='emergency'||r.status==='new');
 const EMS={emergency:'بانتظار تأكيد الوصول',em_arrived:'وصلت الطوارئ',em_absent:'لم تصل الطوارئ'};
 const emFx=r=>(r.factors||[]).filter(id=>FX[id]&&FX[id].u==='E');
 function statusOf(r){
   const n=apptsOf(r).length;
+  if(isEm(r)&&r.status==='new')return ['طارئة · '+EMS.emergency,'p-bad'];
   switch(r.status){
     case 'emergency':{const h=(Date.now()-(r.emAt||r.createdAt))/H;return ['طارئة · '+EMS.emergency+(h>2?' · '+Math.round(h)+' ساعة':''),'p-bad']}
     case 'em_arrived':return ['طارئة · '+EMS.em_arrived,'p-good'];
@@ -358,7 +367,7 @@ function tlHtml(r){
     const res=a.result==='attended'?['ok','✓','<span class="pill p-good">حضرت</span>']:a.result==='noshow'?['no','✕','<span class="pill p-bad">لم تحضر</span>']:['',i+1,'<span class="pill p-new">بانتظار الموعد</span>'];
     const img=a.imgUrl&&String(a.imgUrl).startsWith('sb:')?' · <a href="#" data-img="'+esc(String(a.imgUrl).slice(3))+'">صورة الموعد</a>':'';
     let li='<li><span class="dot '+res[0]+'" aria-hidden="true">'+res[1]+'</span><div class="c"><div class="row"><span>الموعد '+(i+1)+': <b>'+esc(a.date)+' · '+esc(fmtTime(a.time))+'</b>'+img+'</span>'+res[2]+'</div><div class="when">حُجز '+esc(fdt(a.bookedAt))+(a.bookedBy?' · '+esc(a.bookedBy):'')+(a.markedAt?' · سُجّلت النتيجة '+esc(fdt(a.markedAt)):'')+'</div>'+(a.note?'<div>ملاحظات: '+esc(a.note)+'</div>':'')+'</div></li>';
-    cs.filter(c=>c.apptN===i+1).forEach(c=>{li+='<li><span class="dot" aria-hidden="true">☎</span><div class="c contact"><div>تواصل <b>'+esc(BY[c.by]||c.by)+'</b> · '+esc(fdt(c.at))+'</div><div>السبب: '+esc(c.reason)+' · النتيجة: '+esc(OUTCOMES[c.outcome]||c.outcome)+'</div>'+(c.note?'<div>الإجراء: <b>'+esc(c.note)+'</b></div>':'')+'<div class="when">سجّله '+esc(c.staff||'')+' '+esc(fdt(c.recordedAt))+'</div></div></li>'});
+    cs.forEach((c,ci)=>{if(c.apptN!==i+1)return;li+='<li><span class="dot" aria-hidden="true">☎</span><div class="c contact"><div>تواصل <b>'+esc(BY[c.by]||c.by)+'</b> · '+esc(fdt(c.at))+'</div><div>السبب: '+esc(c.reason)+' · النتيجة: '+esc(OUTCOMES[c.outcome]||c.outcome)+'</div>'+(c.note?'<div>الإجراء: <b>'+esc(c.note)+'</b></div>':'')+(c.minutes?'<div><button type="button" class="linkbtn" data-min="'+esc(r.id)+'|'+ci+'">محضر تعذّر التواصل (طباعة / PDF)</button></div>':'')+'<div class="when">سجّله '+esc(c.staff||'')+' '+esc(fdt(c.recordedAt))+'</div></div></li>'});
     return li;
   }).join('')+'</ol>';
 }
@@ -369,7 +378,7 @@ function histHtml(r){
 }
 function caseCard(r,actions){
   const [lbl,cls]=statusOf(r);
-  const late=r.status==='new'&&(Date.now()-r.createdAt)/H>24;
+  const late=r.status==='new'&&!isEm(r)&&(Date.now()-r.createdAt)/H>24;
   return '<article class="card'+(late?' late':'')+'">'+clsCard(r)+'<div class="row"><div><div class="name">'+esc(r.patientName)+'</div><div class="meta">'+esc(r.dispensary)+(r.facType?' ('+esc(r.facType)+')':'')+(r.doctor?' · '+esc(r.doctor):'')+' ← '+esc(r.hospital)+'</div><div class="meta">هوية '+esc(r.nationalId)+' · جوال '+esc(r.phone)+(r.nationality?' · '+esc(r.nationality):'')+(ageOf(r)!=null?' · '+ageOf(r)+' سنة':'')+' · '+esc(ago(r.createdAt))+'</div></div><span class="pill '+cls+'">'+esc(lbl)+'</span></div>'
   +'<div class="chips"><span class="chip">'+esc(r.service||r.clinic||lists.clinics[0])+'</span>'+(r.cls?'':'<span class="chip">'+esc(r.risk)+'</span>')+'<span class="chip">'+esc(r.ga)+' أسبوع</span>'+(nsCount(r)?'<span class="chip">غياب '+nsCount(r)+'</span>':'')+(r.escalated?'<span class="chip">ظاهرة للإدارة</span>':'')+'</div>'
   +(r.status==='rejected'?'<div class="info" style="margin-top:10px">سبب الرد: <b>'+esc(r.rejectReason)+'</b>'+(r.rejectNote?' · '+esc(r.rejectNote):'')+'</div>':'')
@@ -458,9 +467,9 @@ function tabsFor(){
   const s=scoped();
   if(me.role==='dispensary')return [['new','طلب جديد'],['mine','طلباتي',s.filter(unseen).length||s.length,s.some(unseen)],['lookup','استعلام بالهوية']];
   if(me.role==='carelink'){
-    const nw=s.filter(r=>r.status==='new'),late=nw.some(r=>(Date.now()-r.createdAt)/H>24);
+    const nw=s.filter(r=>r.status==='new'&&!isEm(r)),late=nw.some(r=>(Date.now()-r.createdAt)/H>24);
     const today=ymd(Date.now()),due=s.filter(r=>r.status==='booked'&&lastAppt(r)&&lastAppt(r).date<=today).length+s.filter(r=>r.status==='attended').length;
-    const emP=s.filter(r=>r.status==='emergency').length,emT=['em','الطوارئ',emP,emP>0];
+    const emP=s.filter(emPending).length,emT=['em','الطوارئ',emP,emP>0];
     const t=[['inbox','الوارد',nw.length,late],['appts','المواعيد',due],['noshow','بعد الغياب',s.filter(r=>r.status==='noshow').length,s.some(r=>r.status==='noshow')],['all','كل الحالات'],['lookup','استعلام بالهوية'],['rep','التقارير']];
     if(emP)t.unshift(emT);else t.splice(3,0,emT);
     return t;
@@ -510,7 +519,7 @@ function bindLogin(){
 /* ---------- patient lookup ---------- */
 function patientSummary(list){
   if(!list.length)return '<div class="info">لا يوجد سجل سابق لهذه الهوية في المنصة.</div>';
-  const c=compliance(list,true),open=list.find(r=>['new','booked','noshow','attended'].includes(r.status));
+  const c=compliance(list,true),open=list.find(r=>!isEm(r)&&['new','booked','noshow','attended'].includes(r.status));
   return '<div class="card"><div class="comp"><div class="big">'+(c.rate==null?'—':Math.round(c.rate*100)+'%')+'</div><div><div class="row"><b class="name">'+esc(list[0].patientName)+'</b><span class="pill '+c.cls+'">'+c.lbl+'</span></div><div class="meta">'+list.length+' إحالة · حضرت '+c.att+' من '+c.marked+' موعد · غياب '+c.ns+'</div><div class="meta">تشمل المراجعات السابقة في المستشفى قبل الإحالة</div>'+(open?'<div class="meta">إحالة مفتوحة الآن في '+esc(open.hospital)+': '+esc(statusOf(open)[0])+'</div>':'')+'</div></div></div>';
 }
 function lookupHtml(){
@@ -547,7 +556,7 @@ function newFormHtml(){
   +'<div class="fld"><label for="pga">عمر الحمل (أسبوع) '+E('Gestational age (weeks)')+'</label><input id="pga" inputmode="numeric" maxlength="2" placeholder="مثال 28"></div>'
   +'<div id="clsbox" aria-live="polite"></div></div>'
   +'<div class="fld"><label for="pfiles">المرفقات (اختياري) '+E('Attachments (optional)')+'</label><input type="file" id="pfiles" multiple accept="image/*,application/pdf"><span class="hint">صورة الهوية أو التقارير. حتى 5 ملفات، صور أو PDF، كل ملف أقل من 10 ميجا. '+E('ID copy or reports. Up to 5 files, images or PDF, each under 10 MB.')+'</span><ul class="flist" id="flist"></ul></div>'
-  +'<div class="err" id="nferr" role="alert"></div><button class="btn wide" type="submit" id="nfsub">إرسال الطلب · Submit referral</button></form>';
+  +'<div class="err" id="nferr" role="alert"></div><button class="btn wide" type="submit" id="nfsub">إرسال الطلب · Submit referral</button><p class="emnote" id="emnote" hidden>حوّل المريضة للطوارئ الآن، ولا تنتظر أي رد من المنصة. التوثيق هنا للتسجيل فقط.'+E('Transfer the patient to the ED now. Do not wait for a reply from the platform; documenting here is for the record only.')+'</p></form>';
 }
 function bindNewForm(){
   const f=$('#nf'),pid=$('#pid'),pc=$('#pcity'),ph=$('#phosp'),dd=$('#dd'),dm=$('#dm'),dy=$('#dy'),pnat=$('#pnat'),fi=$('#pfiles');
@@ -568,6 +577,7 @@ function bindNewForm(){
     Object.entries(AGE_FX).forEach(([id,[a,z]])=>{const c=f.querySelector('#fxw input[value='+id+']');c.checked=age!=null&&age>=a&&age<z});
     FACTORS.forEach(([k,,items])=>{const n=items.filter(([id])=>f.querySelector('#fxw input[value='+id+']').checked).length;const s=f.querySelector('[data-sec='+k+']');s.textContent=n?n+' محدد':'';s.classList.toggle('on',!!n)});
     const c=classify(fx(),$('#pother').value.trim()),box=$('#clsbox'),sub=$('#nfsub');
+    {const en=$('#emnote');if(en)en.hidden=!(c&&c.em)}
     if(!c){box.innerHTML='';sub.disabled=false;sub.textContent='إرسال الطلب · Submit referral';return}
     if(c.em){{const sb2=$('#nfsub');if(sb2)sb2.textContent='توثيق التحويل للطوارئ · Document ED transfer'}box.innerHTML='<div class="alert em" role="alert"><b>حالة طارئة: حوّل المريضة فورًا إلى طوارئ المستشفى، واتصل بالمستشفى قبل وصولها، ثم وثّق التحويل هنا.</b>'+E('<b>Emergency:</b> transfer to the hospital emergency department now, call ahead, then document the transfer here.')+'<div class="emq"><span class="lg">هل اتصلت بالمستشفى قبل التحويل؟ '+E('Called the hospital ahead?')+'</span><div class="opts inline"><label class="opt"><input type="radio" name="emcall" value="1">نعم '+E('Yes')+'</label><label class="opt"><input type="radio" name="emcall" value="0">لا '+E('No')+'</label></div><span class="hint">المستشفى المختار أعلاه هو طوارئ التحويل. '+E('The hospital selected above is the receiving ED.')+'</span></div></div>';sub.disabled=false;return}
     sub.disabled=false;
@@ -587,7 +597,7 @@ function bindNewForm(){
   pid.oninput=async()=>{const v=pid.value.replace(/\D/g,'');if(v!==pid.value)pid.value=v;$('#pidinfo').innerHTML='';pid.dataset.dup='';if(!/^[12]\d{9}$/.test(v))return;
     setNat(v[0]==='1'?'sa':'x');if(!dy.value){f.querySelector('[name=cal][value='+(v[0]==='1'?'h':'g')+']').checked=true;fillDob()}
     let list=[];try{list=await fetchPatient(v)}catch(e){return}if(pid.value!==v||!list.length)return;$('#pidinfo').innerHTML=patientSummary(list);
-    const open=list.find(r=>['new','booked','noshow','attended'].includes(r.status));if(open)pid.dataset.dup=open.hospital+'|'+open.dispensary;
+    const open=list.find(r=>!isEm(r)&&['new','booked','noshow','attended'].includes(r.status));if(open)pid.dataset.dup=open.hospital+'|'+open.dispensary;
     const p=list[0];if(!$('#pname').value){$('#pname').value=p.patientName;$('#pphone').value=p.phone}
     if(p.nationality){if(p.nationality==='سعودية')setNat('sa');else{setNat('x');pnat.value=p.nationality}}
     if(p.dob&&!dy.value){f.querySelector('[name=cal][value='+p.dob.cal+']').checked=true;fillDob(p.dob);upd()}};
@@ -641,14 +651,14 @@ function mineHtml(){
 const B=(act,r,label,cls)=>'<button class="btn'+(cls?' '+cls:'')+'" data-act="'+act+'" data-id="'+esc(r.id)+'">'+label+'</button>';
 function emHtml(){
   const s=scoped().filter(isEm).sort((a,b)=>(b.emAt||b.createdAt)-(a.emAt||a.createdAt));
-  const pend=s.filter(r=>r.status==='emergency'),abs=s.filter(r=>r.status==='em_absent'),done=s.filter(r=>r.status==='em_arrived').slice(0,20);
+  const pend=s.filter(emPending),abs=s.filter(r=>r.status==='em_absent'),done=s.filter(r=>r.status==='em_arrived').slice(0,20);
   return '<div class="info" style="margin-bottom:10px">حالات حوّلها المستوصف لطوارئ المستشفى مباشرة. أكّد وصولها من سجل الطوارئ.</div>'
-  +'<h2 class="sec">بانتظار تأكيد الوصول ('+pend.length+')</h2>'+(pend.length?'<div class="grid two">'+pend.map(r=>caseCard(r,B('emok',r,'وصلت الطوارئ','good')+B('emno',r,'لم تصل','bad'))).join('')+'</div>':'<div class="empty">لا حالات طارئة بانتظار التأكيد.</div>')
+  +'<h2 class="sec">بانتظار تأكيد الوصول ('+pend.length+')</h2>'+(pend.length?'<div class="grid two">'+pend.map(r=>caseCard(r,r.status==='emergency'?B('emok',r,'وصلت الطوارئ','good')+B('emno',r,'لم تصل','bad'):'<div class="mini muted">تأكيد الوصول يتاح بعد تحديث قاعدة البيانات</div>')).join('')+'</div>':'<div class="empty">لا حالات طارئة بانتظار التأكيد.</div>')
   +(abs.length?'<h2 class="sec">لم تصل ('+abs.length+')</h2><div class="grid two">'+abs.map(r=>caseCard(r,B('emok',r,'وصلت لاحقًا','alt'))).join('')+'</div>':'')
   +(done.length?'<h2 class="sec">وصلت (آخر '+done.length+')</h2><div class="grid two">'+done.map(r=>caseCard(r)).join('')+'</div>':'');
 }
 function inboxHtml(){
-  const s=scoped().filter(r=>r.status==='new').sort((a,b)=>dlOf(a)-dlOf(b));
+  const s=scoped().filter(r=>r.status==='new'&&!isEm(r)).sort((a,b)=>dlOf(a)-dlOf(b));
   const late=s.filter(r=>(Date.now()-r.createdAt)/H>24).length;
   if(!s.length)return '<div class="empty">لا توجد طلبات جديدة. كل الطلبات تم الرد عليها.</div>';
   const urgN=s.filter(r=>r.urg==='urgent').length;
@@ -719,11 +729,11 @@ async function exportCsv(s){
 /* ---------- reports ---------- */
 function emRep(e){
   if(!e.length)return '<h2 class="sec">الحالات الطارئة</h2><div class="empty">لا حالات طارئة موثقة في هذه الفترة.</div>';
-  const arr=e.filter(r=>r.status==='em_arrived').length,abs=e.filter(r=>r.status==='em_absent').length,pend=e.filter(r=>r.status==='emergency'),old=pend.filter(r=>Date.now()-(r.emAt||r.createdAt)>24*H).length;
+  const arr=e.filter(r=>r.status==='em_arrived').length,abs=e.filter(r=>r.status==='em_absent').length,pend=e.filter(emPending),old=pend.filter(r=>Date.now()-(r.emAt||r.createdAt)>24*H).length;
   const conf=e.filter(r=>r.confirmedAt),avg=conf.length?Math.round(conf.reduce((a,r)=>a+(r.confirmedAt-(r.emAt||r.createdAt)),0)/conf.length/H*10)/10:null;
   const called=e.filter(r=>r.emCalled).length;
   const row=(l,v)=>'<tr><td>'+esc(l)+'</td><td class="n">'+v+'</td></tr>';
-  const grp=(key,names)=>names.map(nm=>{const g=e.filter(r=>r[key]===nm);return g.length?'<tr><td>'+esc(nm)+'</td><td class="n">'+g.length+'</td><td class="n">'+g.filter(r=>r.status==='em_arrived').length+'</td><td class="n">'+g.filter(r=>r.status==='em_absent').length+'</td><td class="n">'+g.filter(r=>r.status==='emergency').length+'</td></tr>':''}).join('');
+  const grp=(key,names)=>names.map(nm=>{const g=e.filter(r=>r[key]===nm);return g.length?'<tr><td>'+esc(nm)+'</td><td class="n">'+g.length+'</td><td class="n">'+g.filter(r=>r.status==='em_arrived').length+'</td><td class="n">'+g.filter(r=>r.status==='em_absent').length+'</td><td class="n">'+g.filter(emPending).length+'</td></tr>':''}).join('');
   const why={};e.forEach(r=>emFx(r).forEach(id=>{why[id]=(why[id]||0)+1}));
   const th='<thead><tr><th>الجهة</th><th>حالات</th><th>وصلت</th><th>لم تصل</th><th>بانتظار</th></tr></thead>';
   return '<h2 class="sec">الحالات الطارئة ('+e.length+')</h2>'+(old?'<div class="alert" role="alert">'+old+' حالة طارئة لم يُؤكَّد وصولها منذ أكثر من 24 ساعة</div>':'')
@@ -863,6 +873,42 @@ function apptFields(d,t){
   return '<div class="two-f"><div class="fld"><label for="ad">تاريخ الموعد</label><input type="date" id="ad" min="'+ymd(Date.now())+'" value="'+esc(d||ymd(Date.now()+24*H))+'"></div><div class="fld"><label for="at">الوقت</label><input type="time" id="at" value="'+esc(t||'09:00')+'"></div></div>';
 }
 const readAppt=err=>{const date=$('#ad').value,time=$('#at').value;if(!date||!time){err('أدخل تاريخ الموعد ووقته');return null}if(date<ymd(Date.now())){err('تاريخ الموعد لا يكون في الماضي');return null}return {date,time}};
+const SIGS={};
+function sigPad(k,done){
+  const ov=document.createElement('div');ov.className='sigov';
+  ov.innerHTML='<div class="sigwrap"><p class="lg" style="margin:0 0 6px">'+(k==='1'?'توقيع الموظف الأول':'توقيع الموظف الثاني')+'</p><canvas aria-label="مساحة التوقيع"></canvas><p class="hint" style="margin:4px 0 8px">وقّع بالإصبع أو الماوس داخل المربع. على الجوال، اقلبه بالعرض للراحة.</p><div class="acts"><button type="button" class="btn" data-x="ok" style="flex:1">تم</button><button type="button" class="btn alt" data-x="clr">مسح</button><button type="button" class="btn alt" data-x="no">إلغاء</button></div></div>';
+  document.body.appendChild(ov);
+  const cv=ov.querySelector('canvas'),r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
+  const g=cv.getContext('2d');g.scale(dpr,dpr);g.lineWidth=2.4;g.lineCap='round';g.lineJoin='round';g.strokeStyle='#0b1f3a';
+  let drawing=false,ink=false,last=null;
+  const pt=e=>{const b=cv.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+  cv.addEventListener('pointerdown',e=>{drawing=true;last=pt(e);cv.setPointerCapture(e.pointerId);e.preventDefault()});
+  cv.addEventListener('pointermove',e=>{if(!drawing)return;const p=pt(e);g.beginPath();g.moveTo(last[0],last[1]);g.lineTo(p[0],p[1]);g.stroke();last=p;ink=true;e.preventDefault()});
+  const up=()=>{drawing=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  const close=()=>ov.remove();
+  ov.querySelector('[data-x=clr]').onclick=()=>{g.clearRect(0,0,cv.width,cv.height);ink=false};
+  ov.querySelector('[data-x=no]').onclick=close;
+  ov.querySelector('[data-x=ok]').onclick=()=>{if(!ink){toast('وقّع داخل المربع أولًا');return}
+    const W=420,H=Math.round(W*cv.height/cv.width),o=document.createElement('canvas');o.width=W;o.height=H;const og=o.getContext('2d');og.fillStyle='#fff';og.fillRect(0,0,W,H);og.drawImage(cv,0,0,W,H);
+    done(o.toDataURL('image/jpeg',0.7));close()};
+}
+function minutesHtml(r,c){
+  const m=c.minutes,a=apptsOf(r)[c.apptN-1]||{},base=location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'');
+  const row=(k,v)=>'<tr><th>'+k+'</th><td>'+esc(v)+'</td></tr>';
+  const no='NORA-'+String(r.id||'').slice(0,8).toUpperCase()+'-'+c.apptN;
+  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>محضر تعذّر التواصل '+no+'</title><style>@font-face{font-family:J;src:url("'+base+'fonts/JannaLT-Regular.ttf")}@font-face{font-family:J;font-weight:700;src:url("'+base+'fonts/JannaLT-Bold.ttf")}'
+  +'@page{size:A4;margin:14mm}body{font-family:J,Tahoma,sans-serif;color:#1a1a1a;font-size:13px;margin:0}header{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #15508A;padding-bottom:8px;margin-bottom:12px}header img{height:58px}h1{font-size:20px;color:#15508A;margin:0}.no{font-size:12px;color:#555}h2{font-size:14px;color:#15508A;margin:14px 0 6px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #c9d6e3;padding:6px 8px;text-align:right;vertical-align:top}th{background:#eef5fb;width:30%;font-weight:700}.grid th{width:auto}.ack{border:1px solid #c9d6e3;background:#fafcfe;padding:10px;line-height:1.9}.sig img{height:60px;max-width:220px}footer{margin-top:16px;font-size:11px;color:#555;border-top:1px solid #c9d6e3;padding-top:6px}</style></head><body>'
+  +'<header><div><h1>محضر تعذّر التواصل مع مريضة</h1><div class="no">رقم المحضر: '+no+'</div></div><img src="'+base+'img/logo-color.png" alt="تجمع الحدود الشمالية الصحي"></header>'
+  +'<h2>بيانات المريضة والإحالة</h2><table>'+row('اسم المريضة',r.patientName)+row('رقم الهوية',r.nationalId)+row('رقم الجوال المتصل عليه',m.phone)+row('المستوصف المحيل',r.dispensary)+row('المستشفى',r.hospital)+row('الموعد الفائت','الموعد '+c.apptN+': '+(a.date||'')+' '+fmtTime(a.time||''))+row('وقت تسجيل الغياب',fdt(c.noshowAt))+'</table>'
+  +'<h2>محاولات التواصل</h2><table class="grid"><thead><tr><th>#</th><th>التاريخ والوقت</th><th>الوسيلة</th><th>سبب تعذّر التواصل</th></tr></thead><tbody>'+m.attempts.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(fdt(x.at))+'</td><td>'+esc(x.via)+'</td><td>'+esc(x.why)+'</td></tr>').join('')+'</tbody></table>'
+  +'<h2>الإجراء المتخذ</h2><table>'+row('سبب الغياب',c.reason)+row('الإجراء',c.note)+'</table>'
+  +'<h2>الإقرار</h2><div class="ack">'+esc(m.ack)+'</div>'
+  +'<h2>التوقيعات</h2><table class="grid"><thead><tr><th>الصفة</th><th>الاسم</th><th>المنشأة</th><th>التوقيع</th></tr></thead><tbody>'+m.signers.map(x=>'<tr><td>'+esc(x.role)+'</td><td>'+esc(x.name)+'</td><td>'+esc(m.entity)+'</td><td class="sig"><img src="'+esc(x.sig)+'" alt="توقيع"></td></tr>').join('')+'</tbody></table>'
+  +'<footer>سُجّل في منصة نورا بتاريخ '+esc(fdt(c.recordedAt))+' بواسطة '+esc(c.staff||'')+' · '+esc(m.entity)+'. وقت التسجيل من النظام.</footer>'
+  +'<script>Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,3000))]).then(()=>setTimeout(()=>print(),300))<\/script></body></html>';
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-min]');if(!b)return;e.preventDefault();const [id,i]=b.dataset.min.split('|');const r=refs.find(x=>x.id===id);const c=r&&(r.contacts||[])[Number(i)];if(!c||!c.minutes)return;const w=window.open('','_blank');if(!w){toast('اسمح بالنوافذ المنبثقة لطباعة المحضر');return}w.document.open();w.document.write(minutesHtml(r,c));w.document.close()});
 function doAct(act,id){
   const r=refs.find(x=>x.id===id);if(!r)return;
   if(act==='emok'||act==='emno'){const ok=act==='emok';save(id,{status:ok?'em_arrived':'em_absent',confirmedAt:Date.now(),confirmedBy:me.name},ok?'تأكيد: وصلت الطوارئ':'تأكيد: لم تصل الطوارئ').then(d=>{if(d)toast(ok?'سُجّل وصولها للطوارئ':'سُجّل أنها لم تصل')});return}
@@ -912,6 +958,10 @@ function doAct(act,id){
       +'<div class="fld"><label for="rs">سبب عدم الحضور</label><select id="rs">'+NOSHOW_REASONS.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></div>'
       +'<div class="fld"><label for="nt">الإجراء المتخذ (إلزامي)</label><textarea id="nt" placeholder="مثال: اتصلت بها ووضحت أهمية المتابعة، ووعدت بالحضور"></textarea></div>'
       +'<div class="fld"><span class="lg">النتيجة</span><div class="opts">'+outs.map(([k,l],i)=>'<label class="opt"><input type="radio" name="oc" value="'+k+'"'+(i?'':' checked')+'>'+esc(l)+'</label>').join('')+'</div></div>'
+      +'<div id="ur" hidden><h3 class="sec" style="margin:6px 0">محضر تعذّر التواصل</h3><p class="meta" style="margin:0 0 6px">الرقم المتصل عليه: <b dir="ltr">'+esc(r.phone)+'</b> · المنشأة: <b>'+esc(me.entity||'')+'</b></p><div id="atts"></div><button class="btn alt sm" type="button" id="addatt">+ إضافة محاولة</button>'
+      +'<label class="opt ack" style="margin-top:12px"><input type="checkbox" id="uack"><span>'+esc(MIN_ACK)+'</span></label>'
+      +['1','2'].map(k=>'<div class="signer"><p class="lg" style="margin:10px 0 4px">'+(k==='1'?'الموظف الأول':'الموظف الثاني')+'</p><div class="fld"><label for="u'+k+'n">الاسم</label><input id="u'+k+'n" value="'+(k==='1'?esc(me.name||''):'')+'" autocomplete="off"></div><div class="sigbox" id="u'+k+'s" data-k="'+k+'"><button type="button" class="btn alt sm sigbtn">وقّع هنا</button></div></div>').join('')
+      +'</div>'
       +'<div id="rb"><p class="lg" style="margin:0">الموعد الجديد (رقم '+(n+1)+')</p>'+apptFields()+(assets?'<div class="fld" style="margin-top:10px"><label for="ai">صورة الموعد الجديد (اختياري)</label><input type="file" id="ai" accept="image/*"></div>':'')+'</div>',
     async(f,err)=>{
       const by=f.querySelector('[name=by]:checked').value,outcome=f.querySelector('[name=oc]:checked').value,reason=$('#rs').value,note=$('#nt').value.trim(),atv=$('#cat').value;
@@ -921,14 +971,36 @@ function doAct(act,id){
       if(at>Date.now()+60e3){err('وقت التواصل لا يكون في المستقبل');return false}
       const ns=ap[n-1];
       const c={apptN:n,by,at,reason,outcome,note,noshowAt:ns.markedAt||r.noshowAt,staff:me.name,recordedAt:Date.now()};
+      if(outcome==='unreach'){
+        const rows=[...f.querySelectorAll('.attrow')].map(x=>({at:new Date(x.querySelector('.att-at').value).getTime(),via:x.querySelector('.att-via').value,why:x.querySelector('.att-why').value,other:(x.querySelector('.att-oth')||{}).value?.trim()||''}));
+        if(rows.length<2){err('سجّل محاولتين على الأقل');return false}
+        if(rows.some(x=>!(x.at>0))){err('أدخل تاريخ ووقت كل محاولة');return false}
+        if(rows.some(x=>x.at>Date.now()+60e3)){err('وقت المحاولة لا يكون في المستقبل');return false}
+        if(rows.some(x=>x.why==='أخرى'&&x.other.length<3)){err('اكتب سبب التعذّر في «أخرى»');return false}
+        if(!$('#uack').checked){err('ضع علامة الإقرار');return false}
+        const n1=$('#u1n').value.trim(),n2=$('#u2n').value.trim(),s1=SIGS['1'],s2=SIGS['2'];
+        if(n1.length<3||n2.length<3){err('اكتب اسم الموظفين');return false}
+        if(n1===n2){err('الموظف الثاني غير الموظف الأول');return false}
+        if(!s1||!s2){err('يلزم توقيع الموظفين');return false}
+        c.minutes={phone:r.phone,entity:me.entity||'',attempts:rows.map(x=>({at:x.at,via:x.via,why:x.why==='أخرى'?'أخرى: '+x.other:x.why})).sort((a,b)=>a.at-b.at),ack:MIN_ACK,signers:[{name:n1,sig:s1,role:'الموظف الأول'},{name:n2,sig:s2,role:'الموظف الثاني'}]};
+      }
       const contacts=(r.contacts||[]).concat([c]);
       let patch,msg;
       if(outcome==='rebook'){const v=readAppt(err);if(!v)return false;let imgUrl=null;const file=$('#ai')?.files?.[0];if(file&&assets){try{imgUrl=(await assets.upload(file)).url}catch(e){err('تعذّر رفع الصورة، احفظ بدونها أو جرّب صورة أصغر');return false}}ap.push({...v,imgUrl,bookedAt:Date.now(),bookedBy:me.name,result:null});patch={status:'booked',appts:ap,contacts};msg='جُدّد الموعد '+(n+1)+': '+v.date+' '+fmtTime(v.time)}
       else{const ncF=outcome!=='notneeded';patch={status:'closed',contacts,closedAt:Date.now(),closeReason:CLOSE[outcome],nonCompliant:ncF,escalated:outcome==='unreach'};msg='أُغلقت: '+patch.closeReason}
       const ok=await save(id,patch,'تواصل '+BY[by]+' '+fdt(at)+' · '+reason+' · '+msg);
-      if(ok)toast(outcome==='rebook'?'سُجّل التواصل وجُدّد الموعد':'سُجّل التواصل وأُغلقت الحالة');return ok;
+      if(ok)toast(outcome==='rebook'?'سُجّل التواصل وجُدّد الموعد':outcome==='unreach'?'حُفظ المحضر. اطبعه من «محضر تعذّر التواصل» في سجل الحالة':'سُجّل التواصل وأُغلقت الحالة');return ok;
     });
-    const sync=()=>{bg.querySelector('#rb').hidden=bg.querySelector('[name=oc]:checked').value!=='rebook'};
+    for(const k in SIGS)delete SIGS[k];
+    const attRow=()=>{const d=document.createElement('div');d.className='attrow';const nw=new Date(),v=ymd(nw)+'T'+hm(nw);
+      d.innerHTML='<div class="two-f"><div class="fld"><label>تاريخ ووقت المحاولة</label><input type="datetime-local" class="att-at" value="'+v+'" max="'+v+'"></div><div class="fld"><label>الوسيلة</label><select class="att-via">'+VIA.map(x=>'<option>'+x+'</option>').join('')+'</select></div></div><div class="fld"><label>سبب تعذّر التواصل</label><select class="att-why">'+FAIL_WHY.map(x=>'<option>'+x+'</option>').join('')+'</select></div><div class="fld att-othw" hidden><input class="att-oth" placeholder="اكتب السبب"></div><button type="button" class="linkbtn att-del">حذف المحاولة</button>';
+      d.querySelector('.att-why').onchange=e=>{d.querySelector('.att-othw').hidden=e.target.value!=='أخرى'};
+      d.querySelector('.att-del').onclick=()=>{if(bg.querySelectorAll('.attrow').length>2)d.remove()};
+      return d};
+    const atts=bg.querySelector('#atts');atts.append(attRow(),attRow());
+    bg.querySelector('#addatt').onclick=()=>{if(atts.children.length<5)atts.append(attRow())};
+    bg.querySelectorAll('.sigbox').forEach(b=>{const open=()=>sigPad(b.dataset.k,url=>{SIGS[b.dataset.k]=url;b.innerHTML='<img alt="التوقيع" src="'+url+'"><button type="button" class="btn alt sm sigbtn">إعادة التوقيع</button>';b.querySelector('.sigbtn').onclick=open});b.querySelector('.sigbtn').onclick=open});
+    const sync=()=>{const v=bg.querySelector('[name=oc]:checked').value;bg.querySelector('#rb').hidden=v!=='rebook';bg.querySelector('#ur').hidden=v!=='unreach'};
     bg.querySelectorAll('[name=oc]').forEach(x=>x.onchange=sync);sync();
   }
 }
