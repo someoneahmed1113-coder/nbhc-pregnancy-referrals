@@ -280,7 +280,7 @@ const dlOf=r=>(r.createdAt||0)+URG[r.urg||'routine'][2];
 const apTs=a=>new Date(a.date+'T'+(a.time||'00:00')).getTime();
 function dlMet(r){if(r.status==='rejected')return null;const a=apptsOf(r)[0];if(a)return apTs(a)<=dlOf(r);if(r.status==='new')return Date.now()<=dlOf(r)?null:false;return null}
 function clsCard(r){
-  if(isEm(r))return '<div class="banner em" role="note"><div class="b2"><span class="ub">طارئة · Emergency</span> حُوّلت إلى طوارئ '+esc(r.hospital)+'</div><div class="b3">'+esc(fdt(r.emAt||r.createdAt))+' · اتصال مسبق بالمستشفى: <b>'+(r.emCalled?'نعم':'لا')+'</b>'+(r.confirmedAt?' · التأكيد: '+esc(fdt(r.confirmedAt))+(r.confirmedBy?' ('+esc(r.confirmedBy)+')':''):'')+'</div></div>';
+  if(isEm(r))return '<div class="banner em" role="note"><div class="b2"><span class="ub">طارئة · Emergency</span> حُوّلت إلى طوارئ '+esc(r.hospital)+'</div><div class="b3">'+esc(fdt(r.emAt||r.createdAt))+' · اتصال مسبق بالمستشفى: <b>'+(r.emCalled?'نعم':'لا')+'</b>'+(emConfAt(r)?' · التأكيد: '+esc(fdt(emConfAt(r)))+(emConfBy(r)?' ('+esc(emConfBy(r))+')':''):'')+'</div></div>';
   if(!r.cls)return '';
   const u=URG[r.urg||'routine'],d=dlOf(r),open=r.status==='new',over=open&&Date.now()>d;
   const left=open&&!isEm(r)?(over?'<b class="over">تجاوز المهلة</b>':'متبقٍ '+((d-Date.now())/H>=48?Math.ceil((d-Date.now())/H/24)+' يوم':Math.max(1,Math.round((d-Date.now())/H))+' ساعة')):'';
@@ -293,7 +293,7 @@ function fxHtml(r){
 }
 function priorHtml(r){
   const p=r.prior;
-  if(!p)return me&&me.role==='carelink'&&['new','booked'].includes(r.status)?'<div class="mini muted">لم يُسجَّل ملفها السابق في المستشفى بعد</div>':'';
+  if(!p)return me&&me.role==='carelink'&&!isEm(r)&&['new','booked'].includes(r.status)?'<div class="mini muted">لم يُسجَّل ملفها السابق في المستشفى بعد</div>':'';
   const v=p.visits||[],a=v.filter(x=>x.result==='attended').length;
   const s=(p.hasFile?'لها ملف في المستشفى'+(p.fileNo?' (رقم '+esc(p.fileNo)+')':''):'لا يوجد لها ملف سابق في المستشفى')+(v.length?' · مراجعات سابقة '+v.length+': حضرت '+a+'، لم تحضر '+(v.length-a):'');
   return '<details class="mini"><summary>'+s+'</summary>'+(v.length?'<ul>'+v.map(x=>'<li>'+esc(x.date)+' · '+(x.result==='attended'?'<span class="pill p-good">حضرت</span>':'<span class="pill p-bad">لم تحضر</span>')+(x.action?' · الإجراء: <b>'+esc(x.action)+'</b>':'')+'</li>').join('')+'</ul>':'')+'<div class="when">سجّله '+esc(p.by||'')+' '+esc(fdt(p.at))+'</div></details>';
@@ -331,12 +331,16 @@ function readPrior(bg,err){
 const priorLog=p=>'سُجّل الملف السابق: '+(p.hasFile?'لها ملف'+(p.visits.length?'، '+p.visits.length+' مراجعات سابقة (لم تحضر '+p.visits.filter(v=>v.result==='noshow').length+')':''):'لا يوجد ملف');
 
 const isEm=r=>r.kind==='em';
-const emPending=r=>isEm(r)&&(r.status==='emergency'||r.status==='new');
+const emConf=r=>(r.contacts||[]).filter(c=>c.kind==='emconf').slice(-1)[0]||null;
+const emState=r=>r.status==='em_arrived'?'arrived':r.status==='em_absent'?'absent':(emConf(r)||{}).result||'pending';
+const emConfAt=r=>{const c=emConf(r);return r.confirmedAt||(c&&(c.recordedAt||c.at))||null};
+const emConfBy=r=>{const c=emConf(r);return r.confirmedBy||(c&&c.staff)||''};
+const emPending=r=>isEm(r)&&emState(r)==='pending';
 const EMS={emergency:'بانتظار تأكيد الوصول',em_arrived:'وصلت الطوارئ',em_absent:'لم تصل الطوارئ'};
 const emFx=r=>(r.factors||[]).filter(id=>FX[id]&&FX[id].u==='E');
 function statusOf(r){
   const n=apptsOf(r).length;
-  if(isEm(r)&&r.status==='new')return ['طارئة · '+EMS.emergency,'p-bad'];
+  if(isEm(r)){const st=emState(r),h=(Date.now()-(r.emAt||r.createdAt))/H;return st==='arrived'?['طارئة · '+EMS.em_arrived,'p-good']:st==='absent'?['طارئة · '+EMS.em_absent,'p-bad']:['طارئة · '+EMS.emergency+(h>2?' · '+Math.round(h)+' ساعة':''),'p-bad']}
   switch(r.status){
     case 'emergency':{const h=(Date.now()-(r.emAt||r.createdAt))/H;return ['طارئة · '+EMS.emergency+(h>2?' · '+Math.round(h)+' ساعة':''),'p-bad']}
     case 'em_arrived':return ['طارئة · '+EMS.em_arrived,'p-good'];
@@ -655,9 +659,9 @@ function mineHtml(){
 const B=(act,r,label,cls)=>'<button class="btn'+(cls?' '+cls:'')+'" data-act="'+act+'" data-id="'+esc(r.id)+'">'+label+'</button>';
 function emHtml(){
   const s=scoped().filter(isEm).sort((a,b)=>(b.emAt||b.createdAt)-(a.emAt||a.createdAt));
-  const pend=s.filter(emPending),abs=s.filter(r=>r.status==='em_absent'),done=s.filter(r=>r.status==='em_arrived').slice(0,20);
+  const pend=s.filter(emPending),abs=s.filter(r=>emState(r)==='absent'),done=s.filter(r=>emState(r)==='arrived').slice(0,20);
   return '<div class="info" style="margin-bottom:10px">حالات حوّلها المستوصف لطوارئ المستشفى مباشرة. أكّد وصولها من سجل الطوارئ.</div>'
-  +'<h2 class="sec">بانتظار تأكيد الوصول ('+pend.length+')</h2>'+(pend.length?'<div class="grid two">'+pend.map(r=>caseCard(r,r.status==='emergency'?B('emok',r,'وصلت الطوارئ','good')+B('emno',r,'لم تصل','bad'):'<div class="mini muted">تأكيد الوصول يتاح بعد تحديث قاعدة البيانات</div>')).join('')+'</div>':'<div class="empty">لا حالات طارئة بانتظار التأكيد.</div>')
+  +'<h2 class="sec">بانتظار تأكيد الوصول ('+pend.length+')</h2>'+(pend.length?'<div class="grid two">'+pend.map(r=>caseCard(r,B('emok',r,'وصلت الطوارئ','good')+B('emno',r,'لم تصل','bad'))).join('')+'</div>':'<div class="empty">لا حالات طارئة بانتظار التأكيد.</div>')
   +(abs.length?'<h2 class="sec">لم تصل ('+abs.length+')</h2><div class="grid two">'+abs.map(r=>caseCard(r,B('emok',r,'وصلت لاحقًا','alt'))).join('')+'</div>':'')
   +(done.length?'<h2 class="sec">وصلت (آخر '+done.length+')</h2><div class="grid two">'+done.map(r=>caseCard(r)).join('')+'</div>':'');
 }
@@ -722,7 +726,7 @@ async function exportCsv(s){
   const M=Math.max(1,...s.map(r=>apptsOf(r).length));
   for(let i=1;i<=M;i++)head.push('موعد '+i,'نتيجة '+i,'وقت التسجيل '+i);
   head.push('مرات الغياب','مرات التواصل','آخر تواصل (الجهة)','آخر تواصل (الوقت)','آخر سبب غياب','سبب الإغلاق');
-  const rows=s.map(r=>{const ap=apptsOf(r),cs=r.contacts||[],lc=cs.slice(-1)[0];const pv=(r.prior&&r.prior.visits)||[],dm=dlMet(r);const row=[r.nationalId,r.patientName,r.phone,r.nationality||'',dobTxt(r.dob),ageOf(r)??'',r.dispensary,r.facType||'',r.doctor,r.hospital,r.clinic||'',r.service||'',r.cls?CLS[r.cls][0]+(r.amber3?' (تقييم استشاري)':''):'',r.urg?URG[r.urg][0]:'',riskTxt(r),r.ga,(r.files||[]).length,statusOf(r)[0],fdt(r.createdAt),fdt(r.firstResponseAt),r.cls?fdt(dlOf(r)):'',dm==null?'':dm?'نعم':'لا',r.prior?(r.prior.hasFile?'نعم':'لا'):'',pv.length||'',pv.filter(x=>x.result==='noshow').length||''];
+  const rows=s.map(r=>{const ap=apptsOf(r),cs=(r.contacts||[]).filter(x=>x.kind!=='emconf'),lc=cs.slice(-1)[0];const pv=(r.prior&&r.prior.visits)||[],dm=dlMet(r);const row=[r.nationalId,r.patientName,r.phone,r.nationality||'',dobTxt(r.dob),ageOf(r)??'',r.dispensary,r.facType||'',r.doctor,r.hospital,r.clinic||'',r.service||'',r.cls?CLS[r.cls][0]+(r.amber3?' (تقييم استشاري)':''):'',r.urg?URG[r.urg][0]:'',riskTxt(r),r.ga,(r.files||[]).length,statusOf(r)[0],fdt(r.createdAt),fdt(r.firstResponseAt),r.cls?fdt(dlOf(r)):'',dm==null?'':dm?'نعم':'لا',r.prior?(r.prior.hasFile?'نعم':'لا'):'',pv.length||'',pv.filter(x=>x.result==='noshow').length||''];
     for(let i=0;i<M;i++){const a=ap[i];row.push(a?a.date+' '+a.time:'',a?res[a.result]||'بانتظار':'',a?fdt(a.markedAt):'')}
     row.push(nsCount(r),cs.length,lc?BY[lc.by]:'',lc?fdt(lc.at):'',lc?lc.reason:'',r.closeReason||'');return row});
   const q=x=>'"'+String(x??'').replace(/"/g,'""')+'"';
@@ -733,11 +737,11 @@ async function exportCsv(s){
 /* ---------- reports ---------- */
 function emRep(e){
   if(!e.length)return '<h2 class="sec">الحالات الطارئة</h2><div class="empty">لا حالات طارئة موثقة في هذه الفترة.</div>';
-  const arr=e.filter(r=>r.status==='em_arrived').length,abs=e.filter(r=>r.status==='em_absent').length,pend=e.filter(emPending),old=pend.filter(r=>Date.now()-(r.emAt||r.createdAt)>24*H).length;
-  const conf=e.filter(r=>r.confirmedAt),avg=conf.length?Math.round(conf.reduce((a,r)=>a+(r.confirmedAt-(r.emAt||r.createdAt)),0)/conf.length/H*10)/10:null;
+  const arr=e.filter(r=>emState(r)==='arrived').length,abs=e.filter(r=>emState(r)==='absent').length,pend=e.filter(emPending),old=pend.filter(r=>Date.now()-(r.emAt||r.createdAt)>24*H).length;
+  const conf=e.filter(r=>emConfAt(r)),avg=conf.length?Math.round(conf.reduce((a,r)=>a+(emConfAt(r)-(r.emAt||r.createdAt)),0)/conf.length/H*10)/10:null;
   const called=e.filter(r=>r.emCalled).length;
   const row=(l,v)=>'<tr><td>'+esc(l)+'</td><td class="n">'+v+'</td></tr>';
-  const grp=(key,names)=>names.map(nm=>{const g=e.filter(r=>r[key]===nm);return g.length?'<tr><td>'+esc(nm)+'</td><td class="n">'+g.length+'</td><td class="n">'+g.filter(r=>r.status==='em_arrived').length+'</td><td class="n">'+g.filter(r=>r.status==='em_absent').length+'</td><td class="n">'+g.filter(emPending).length+'</td></tr>':''}).join('');
+  const grp=(key,names)=>names.map(nm=>{const g=e.filter(r=>r[key]===nm);return g.length?'<tr><td>'+esc(nm)+'</td><td class="n">'+g.length+'</td><td class="n">'+g.filter(r=>emState(r)==='arrived').length+'</td><td class="n">'+g.filter(r=>emState(r)==='absent').length+'</td><td class="n">'+g.filter(emPending).length+'</td></tr>':''}).join('');
   const why={};e.forEach(r=>emFx(r).forEach(id=>{why[id]=(why[id]||0)+1}));
   const th='<thead><tr><th>الجهة</th><th>حالات</th><th>وصلت</th><th>لم تصل</th><th>بانتظار</th></tr></thead>';
   return '<h2 class="sec">الحالات الطارئة ('+e.length+')</h2>'+(old?'<div class="alert" role="alert">'+old+' حالة طارئة لم يُؤكَّد وصولها منذ أكثر من 24 ساعة</div>':'')
@@ -930,7 +934,10 @@ function minutesHtml(r,c){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-min]');if(!b)return;e.preventDefault();const [id,i]=b.dataset.min.split('|');const r=refs.find(x=>x.id===id);const c=r&&(r.contacts||[])[Number(i)];if(!c||!c.minutes)return;const w=window.open('','_blank');if(!w){toast('اسمح بالنوافذ المنبثقة لطباعة المحضر');return}w.document.open();w.document.write(minutesHtml(r,c));w.document.close()});
 function doAct(act,id){
   const r=refs.find(x=>x.id===id);if(!r)return;
-  if(act==='emok'||act==='emno'){const ok=act==='emok';save(id,{status:ok?'em_arrived':'em_absent',confirmedAt:Date.now(),confirmedBy:me.name},ok?'تأكيد: وصلت الطوارئ':'تأكيد: لم تصل الطوارئ').then(d=>{if(d)toast(ok?'سُجّل وصولها للطوارئ':'سُجّل أنها لم تصل')});return}
+  if(act==='emok'||act==='emno'){const ok=act==='emok',txt=ok?'تأكيد: وصلت الطوارئ':'تأكيد: لم تصل الطوارئ';
+    const patch=(r.status==='emergency'||r.status==='em_absent')?{status:ok?'em_arrived':'em_absent',confirmedAt:Date.now(),confirmedBy:me.name}
+      :{contacts:(r.contacts||[]).concat([{kind:'emconf',result:ok?'arrived':'absent',at:Date.now(),by:'carelink',staff:me.name,recordedAt:Date.now()}])};
+    save(id,patch,txt).then(d=>{if(d)toast(ok?'سُجّل وصولها للطوارئ':'سُجّل أنها لم تصل')});return}
   const ap=apptsOf(r).map(a=>({...a})),n=ap.length;
   if(act==='att'||act==='nos'){
     const a=ap[n-1];a.result=act==='att'?'attended':'noshow';a.markedAt=Date.now();a.markedBy=me.name;
