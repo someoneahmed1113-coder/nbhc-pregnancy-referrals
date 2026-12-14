@@ -109,7 +109,7 @@ form.f{display:grid;gap:12px;max-width:560px}
 .sigbox{border:1px dashed var(--line);border-radius:8px;min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px}.sigbox img{height:56px;max-width:60%;background:#fff;border-radius:4px}
 .sigov{position:fixed;inset:0;z-index:40;background:rgba(12,36,64,.6);display:flex;align-items:center;justify-content:center;padding:10px}.sigwrap{background:var(--card);border-radius:14px;padding:14px;width:min(720px,100%)}.sigwrap canvas{display:block;width:100%;height:min(55vh,300px);background:#fff;border:2px solid var(--line);border-radius:10px;touch-action:none}
 .emnote{color:var(--bad);font-weight:700;font-size:14px;margin:8px 0 0;text-align:center}.emnote .en1{display:block;color:var(--bad);opacity:.9;font-weight:400;margin-top:2px}
-.emq{margin-top:10px}.emq .opts{margin-top:6px}.alert.em .opt{background:var(--card);color:var(--ink)}
+.emwhy{margin-top:8px;display:grid;gap:6px}.emwhy[hidden],#emwhyt[hidden]{display:none}.emq{margin-top:10px}.emq .opts{margin-top:6px}.alert.em .opt{background:var(--card);color:var(--ink)}
 .fxsrc{display:block;font-size:11.5px;color:var(--mute);margin-top:2px}
 .err>div{margin-bottom:6px}.en1.blk{display:block;margin:1px 0 0;color:inherit;opacity:.85;text-align:right}.fxi .tags{display:flex;flex-direction:column;gap:3px;align-items:flex-end}
 .card.isnew{border:2px solid var(--blue)}.newupd{background:var(--tint);color:var(--brand);border-radius:6px;padding:8px 10px;margin:-4px -4px 10px;font-size:13.5px}
@@ -180,7 +180,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 </head>
 <body>
 <div id="app" dir="rtl"></div>
-<footer class="credit" dir="rtl">فكرة وإعداد: <b>أحمد رفاع</b> · تقديم الرعاية · تجمع الحدود الشمالية الصحي © 2026 · جميع الحقوق محفوظة</footer>
+<footer class="credit" dir="rtl">فكرة وإعداد: <b>أحمد رفاع</b> و<b>عيسى حيلان</b> · تقديم الرعاية · تجمع الحدود الشمالية الصحي © 2026 · جميع الحقوق محفوظة</footer>
 
 <script>
 {
@@ -199,7 +199,9 @@ const DEMO_ACCOUNTS=[
 ];
 const DEMO_PIN='1234';
 const FAC=['خاص','حكومي','عسكري'];
-const CLINICS=[{n:'الحمل عالي الخطورة',svc:['الحمل عالي الخطورة']}];
+const CLINICS=[{n:'مراقبة الحمل عالي الخطورة',en:'High-Risk Pregnancy Monitoring Clinic',svc:['مراقبة الحمل عالي الخطورة']}];
+const EM_WHY=[['الحالة حرجة ولا يوجد وقت','Critical, no time'],['لم يرد المستشفى','Hospital did not answer'],['لا يتوفر رقم التواصل','No contact number available'],['أخرى','Other']];
+const OLD_CLN=['الحمل عالي الخطورة','حمل عالي الخطورة','النساء والولادة والأطفال'];const CLN=x=>x&&OLD_CLN.includes(x)?CLINICS[0].n:x;
 const NATS=['يمنية','مصرية','سورية','أردنية','فلسطينية','لبنانية','عراقية','سودانية','كويتية','إماراتية','بحرينية','قطرية','عُمانية','مغربية','تونسية','جزائرية','ليبية','موريتانية','صومالية','جيبوتية','إثيوبية','إريترية','تشادية','نيجيرية','كينية','أوغندية','باكستانية','هندية','بنغلاديشية','سريلانكية','نيبالية','أفغانية','فلبينية','إندونيسية','تركية','إيرانية','غير محدد الجنسية','أخرى'];
 const NATS_EN={"يمنية": "Yemeni", "مصرية": "Egyptian", "سورية": "Syrian", "أردنية": "Jordanian", "فلسطينية": "Palestinian", "لبنانية": "Lebanese", "عراقية": "Iraqi", "سودانية": "Sudanese", "كويتية": "Kuwaiti", "إماراتية": "Emirati", "بحرينية": "Bahraini", "قطرية": "Qatari", "عُمانية": "Omani", "مغربية": "Moroccan", "تونسية": "Tunisian", "جزائرية": "Algerian", "ليبية": "Libyan", "موريتانية": "Mauritanian", "صومالية": "Somali", "جيبوتية": "Djiboutian", "إثيوبية": "Ethiopian", "إريترية": "Eritrean", "تشادية": "Chadian", "نيجيرية": "Nigerian", "كينية": "Kenyan", "أوغندية": "Ugandan", "باكستانية": "Pakistani", "هندية": "Indian", "بنغلاديشية": "Bangladeshi", "سريلانكية": "Sri Lankan", "نيبالية": "Nepali", "أفغانية": "Afghan", "فلبينية": "Filipino", "إندونيسية": "Indonesian", "تركية": "Turkish", "إيرانية": "Iranian", "غير محدد الجنسية": "Unspecified", "أخرى": "Other"};
 /* HHC High Risk Pregnancy CPG (HHC-OBS-HRP-CPG-001), pages 15-20. level A=برتقالي R=أحمر · urgency U=عاجل E=طارئ */
@@ -280,7 +282,7 @@ const dlOf=r=>(r.createdAt||0)+URG[r.urg||'routine'][2];
 const apTs=a=>new Date(a.date+'T'+(a.time||'00:00')).getTime();
 function dlMet(r){if(r.status==='rejected')return null;const a=apptsOf(r)[0];if(a)return apTs(a)<=dlOf(r);if(r.status==='new')return Date.now()<=dlOf(r)?null:false;return null}
 function clsCard(r){
-  if(isEm(r))return '<div class="banner em" role="note"><div class="b2"><span class="ub">طارئة · Emergency</span> حُوّلت إلى طوارئ '+esc(r.hospital)+'</div><div class="b3">'+esc(fdt(r.emAt||r.createdAt))+' · اتصال مسبق بالمستشفى: <b>'+(r.emCalled?'نعم':'لا')+'</b>'+(emConfAt(r)?' · التأكيد: '+esc(fdt(emConfAt(r)))+(emConfBy(r)?' ('+esc(emConfBy(r))+')':''):'')+'</div></div>';
+  if(isEm(r))return '<div class="banner em" role="note"><div class="b2"><span class="ub">طارئة · Emergency</span> حُوّلت إلى طوارئ '+esc(r.hospital)+'</div><div class="b3">'+esc(fdt(r.emAt||r.createdAt))+' · اتصال مسبق بالمستشفى: <b>'+(r.emCalled?'نعم':'لا')+'</b>'+(!r.emCalled&&r.emNoCallWhy?' · السبب: '+esc(r.emNoCallWhy):'')+(emConfAt(r)?' · التأكيد: '+esc(fdt(emConfAt(r)))+(emConfBy(r)?' ('+esc(emConfBy(r))+')':''):'')+'</div></div>';
   if(!r.cls)return '';
   const u=URG[r.urg||'routine'],d=dlOf(r),open=r.status==='new',over=open&&Date.now()>d;
   const left=open&&!isEm(r)?(over?'<b class="over">تجاوز المهلة</b>':'متبقٍ '+((d-Date.now())/H>=48?Math.ceil((d-Date.now())/H/24)+' يوم':Math.max(1,Math.round((d-Date.now())/H))+' ساعة')):'';
@@ -388,7 +390,7 @@ function caseCard(r,actions){
   const [lbl,cls]=statusOf(r);
   const late=r.status==='new'&&!isEm(r)&&(Date.now()-r.createdAt)/H>24;
   return '<article class="card'+(late?' late':'')+'">'+clsCard(r)+'<div class="row"><div><div class="name">'+esc(r.patientName)+'</div><div class="meta">'+esc(r.dispensary)+(r.facType?' ('+esc(r.facType)+')':'')+(r.doctor?' · '+esc(r.doctor):'')+' ← '+esc(r.hospital)+'</div><div class="meta">هوية '+esc(r.nationalId)+' · جوال '+esc(r.phone)+(r.nationality?' · '+esc(r.nationality):'')+(ageOf(r)!=null?' · '+ageOf(r)+' سنة':'')+' · '+esc(ago(r.createdAt))+'</div></div><span class="pill '+cls+'">'+esc(lbl)+'</span></div>'
-  +'<div class="chips"><span class="chip">'+esc(r.service||r.clinic||lists.clinics[0])+'</span>'+(r.cls?'':'<span class="chip">'+esc(r.risk)+'</span>')+'<span class="chip">'+esc(r.ga)+' أسبوع</span>'+(nsCount(r)?'<span class="chip">غياب '+nsCount(r)+'</span>':'')+(r.escalated?'<span class="chip">ظاهرة للإدارة</span>':'')+'</div>'
+  +'<div class="chips"><span class="chip">'+esc(CLN(r.service||r.clinic)||lists.clinics[0])+'</span>'+(r.cls?'':'<span class="chip">'+esc(r.risk)+'</span>')+'<span class="chip">'+esc(r.ga)+' أسبوع</span>'+(nsCount(r)?'<span class="chip">غياب '+nsCount(r)+'</span>':'')+(r.escalated?'<span class="chip">ظاهرة للإدارة</span>':'')+'</div>'
   +(r.status==='rejected'?'<div class="info" style="margin-top:10px">سبب الرد: <b>'+esc(r.rejectReason)+'</b>'+(r.rejectNote?' · '+esc(r.rejectNote):'')+'</div>':'')
   +fxHtml(r)+filesHtml(r)+priorHtml(r)+tlHtml(r)+(actions?'<div class="acts">'+actions+'</div>':'')+histHtml(r)+'</article>';
 }
@@ -557,14 +559,14 @@ function newFormHtml(){
   +'<div class="fld"><span class="lg">تاريخ الميلاد '+E('Date of birth')+'</span>'+radios('cal',[['h','هجري '+E('Hijri')],['g','ميلادي '+E('Gregorian')]])+'<div class="dob"><select id="dd" aria-label="اليوم"></select><select id="dm" aria-label="الشهر"></select><select id="dy" aria-label="السنة"></select></div><span class="hint" id="agehint"></span></div>'
   +'<h2 class="sec">الإحالة '+E('Referral')+'</h2>'
   +'<div class="two-f"><div class="fld"><label for="pcity">المدينة/المحافظة '+E('City')+'</label><select id="pcity"><option value="">اختر المدينة/المحافظة</option>'+[...new Set(lists.cities.map(x=>x.city))].map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></div><div class="fld"><label for="phosp">المستشفى '+E('Hospital')+'</label><select id="phosp" disabled><option value="">اختر المدينة/المحافظة أولًا</option></select></div></div>'
-  +'<div class="fld"><label for="pcl">العيادة '+E('Clinic')+'</label><select id="pcl">'+CLINICS.map(c=>'<option>'+esc(c.n)+'</option>').join('')+'<option disabled>عيادات أخرى (قريبًا)</option></select></div>'
+  +'<div class="fld"><label for="pcl">العيادة '+E('Clinic')+'</label><select id="pcl">'+CLINICS.map(c=>'<option value="'+esc(c.n)+'">'+esc(c.n)+(c.en?' · '+esc(c.en):'')+'</option>').join('')+'<option disabled>عيادات أخرى (قريبًا)</option></select></div>'
   +'<div id="fxw"><div class="fld"><span class="lg">عوامل الخطورة: اختر كل ما ينطبق '+E('Risk factors: tick all that apply')+'</span><span class="hint">افتح القسم واختر. التصنيف والأولوية يظهران تلقائيًا. '+E('Open a section and tick. Level and urgency appear automatically.')+'</span>'
   +FACTORS.map(([k,title,items])=>'<details class="fxs"><summary><span>'+esc(title)+' '+E(SEC_EN[k])+'</span><span class="cnt" data-sec="'+k+'"></span></summary>'+items.map(([id])=>{const f=FX[id],ag=AGE_FX[id];return '<label class="fxi"><input type="checkbox" value="'+id+'"'+(ag?' disabled':'')+'><span>'+esc(f.t)+(ag?' <small>(تلقائي من تاريخ الميلاد · auto from DOB)</small>':'')+(FX_EN[id]?'<span class="fxen" lang="en" dir="ltr">'+esc(FX_EN[id])+'</span>':'')+(FX_SRC[id]?'<small class="fxsrc">من جدول الاستعجال في الدليل، ص 12 · CPG urgency table, p.12</small>':'')+'</span><span class="tags">'+tagHtml(f)+'</span></label>'}).join('')+'<div class="fxdone"><button class="btn sm" type="button">تم · Done</button></div></details>').join('')
   +'</div><div class="fld"><label for="pother">سبب آخر غير موجود في القائمة (اختياري) '+E('Other risk (optional)')+'</label><input id="pother" placeholder="اكتب التشخيص"></div>'
   +'<div class="fld"><label for="pga">عمر الحمل (أسبوع) '+E('Gestational age (weeks)')+'</label><input id="pga" inputmode="numeric" maxlength="2" placeholder="مثال 28"></div>'
   +'<div id="clsbox" aria-live="polite"></div></div>'
   +'<div class="fld"><label for="pfiles">المرفقات (اختياري) '+E('Attachments (optional)')+'</label><input type="file" id="pfiles" multiple accept="image/*,application/pdf"><span class="hint">صورة الهوية أو التقارير. حتى 5 ملفات، صور أو PDF، كل ملف أقل من 10 ميجا. '+E('ID copy or reports. Up to 5 files, images or PDF, each under 10 MB.')+'</span><ul class="flist" id="flist"></ul></div>'
-  +'<div class="err" id="nferr" role="alert"></div><button class="btn wide" type="submit" id="nfsub">إرسال الطلب · Submit referral</button><p class="emnote" id="emnote" hidden>حوّل المريضة للطوارئ الآن، ولا تنتظر أي رد من المنصة. التوثيق هنا للتسجيل فقط.'+E('Transfer the patient to the ED now. Do not wait for a reply from the platform; documenting here is for the record only.')+'</p></form>';
+  +'<div class="err" id="nferr" role="alert"></div><button class="btn wide" type="submit" id="nfsub">إرسال الطلب · Submit referral</button><p class="emnote" id="emnote" hidden>أرسل المريضة للطوارئ الآن، ولا تنتظر أي رد من المنصة. التوثيق هنا للتسجيل فقط.'+E('Send the patient to the ED now. Do not wait for a reply from the platform; documenting here is for the record only.')+'</p></form>';
 }
 function bindNewForm(){
   const f=$('#nf'),pid=$('#pid'),pc=$('#pcity'),ph=$('#phosp'),dd=$('#dd'),dm=$('#dm'),dy=$('#dy'),pnat=$('#pnat'),fi=$('#pfiles');
@@ -587,7 +589,7 @@ function bindNewForm(){
     const c=classify(fx(),$('#pother').value.trim()),box=$('#clsbox'),sub=$('#nfsub');
     {const en=$('#emnote');if(en)en.hidden=!(c&&c.em)}
     if(!c){box.innerHTML='';sub.disabled=false;sub.textContent='إرسال الطلب · Submit referral';return}
-    if(c.em){{const sb2=$('#nfsub');if(sb2)sb2.textContent='توثيق التحويل للطوارئ · Document ED transfer'}box.innerHTML='<div class="alert em" role="alert"><b>حالة طارئة: حوّل المريضة فورًا إلى طوارئ المستشفى، واتصل بالمستشفى قبل وصولها، ثم وثّق التحويل هنا.</b>'+E('<b>Emergency:</b> transfer to the hospital emergency department now, call ahead, then document the transfer here.')+'<div class="emq"><span class="lg">هل اتصلت بالمستشفى قبل التحويل؟ '+E('Called the hospital ahead?')+'</span><div class="opts inline"><label class="opt"><input type="radio" name="emcall" value="1">نعم '+E('Yes')+'</label><label class="opt"><input type="radio" name="emcall" value="0">لا '+E('No')+'</label></div><span class="hint">المستشفى المختار أعلاه هو طوارئ التحويل. '+E('The hospital selected above is the receiving ED.')+'</span></div></div>';sub.disabled=false;return}
+    if(c.em){{const sb2=$('#nfsub');if(sb2)sb2.textContent='توثيق التحويل للطوارئ · Document ED transfer'}box.innerHTML='<div class="alert em" role="alert"><b>حالة طارئة: أرسل المريضة فورًا إلى طوارئ المستشفى، واتصل بالمستشفى قبل وصولها، ثم وثّق التحويل هنا.</b>'+E('<b>Emergency:</b> send to the hospital emergency department now, call ahead, then document the transfer here.')+'<div class="emq"><span class="lg">هل اتصلت بالمستشفى قبل التحويل؟ '+E('Called the hospital ahead?')+'</span><div class="opts inline"><label class="opt"><input type="radio" name="emcall" value="1">نعم '+E('Yes')+'</label><label class="opt"><input type="radio" name="emcall" value="0">لا '+E('No')+'</label></div><div id="emwhy" class="emwhy" hidden><label class="lg" for="emwhys">سبب عدم الاتصال (إلزامي) '+E('Reason for not calling (required)')+'</label><select id="emwhys"><option value="">اختر السبب · Select a reason</option>'+EM_WHY.map(x=>'<option value="'+esc(x[0])+'">'+esc(x[0])+' · '+esc(x[1])+'</option>').join('')+'</select><input id="emwhyt" maxlength="200" placeholder="اكتب السبب · Write the reason" hidden></div><span class="hint">المستشفى المختار أعلاه هو طوارئ التحويل. '+E('The hospital selected above is the receiving ED.')+'</span></div></div>';sub.disabled=false;return}
     sub.disabled=false;
     {const sb2=$('#nfsub');if(sb2)sb2.textContent='إرسال الطلب · Submit referral'}box.innerHTML='<div class="clsres '+(c.cls==='red'?'red':'amb')+'"><div><span class="lg">مستوى الرعاية '+E('Care level')+'</span><b>'+CLS[c.cls][0]+' '+E(c.cls==='red'?'RED':'AMBER')+'</b><span>'+(c.amber3?'تقييم استشاري لمرة واحدة (3 عوامل برتقالية فأكثر)'+E('One-time consultant assessment (3+ Amber factors)'):CLS[c.cls][1]+E(c.cls==='red'?'Specialist Care (Tertiary Center)':'Assisted Care (Secondary Hospital)'))+'</span></div><div><span class="lg">الأولوية '+E('Urgency')+'</span><b>'+URG[c.urg][0]+' '+E(c.urg==='urgent'?'URGENT':'ROUTINE')+'</b><span>'+URG[c.urg][1]+E(c.urg==='urgent'?'Within 24–72 hours':'Next available (≤2 weeks)')+'</span></div></div>';
   };
@@ -609,6 +611,8 @@ function bindNewForm(){
     const p=list[0];if(!$('#pname').value){$('#pname').value=p.patientName;$('#pphone').value=p.phone}
     if(p.nationality){if(p.nationality==='سعودية')setNat('sa');else{setNat('x');pnat.value=p.nationality}}
     if(p.dob&&!dy.value){f.querySelector('[name=cal][value='+p.dob.cal+']').checked=true;fillDob(p.dob);upd()}};
+  f.addEventListener('change',e=>{const t=e.target;if(t.name==='emcall'){const w=$('#emwhy');if(w)w.hidden=t.value!=='0'}if(t.id==='emwhys'){const wt=$('#emwhyt');wt.hidden=t.value!=='أخرى';t.classList.remove('bad');if(!wt.hidden)wt.focus()}});
+  f.addEventListener('input',e=>{if(e.target.id==='emwhyt')e.target.classList.remove('bad')});
   f.onsubmit=async e=>{
     e.preventDefault();
     const natv=f.querySelector('[name=nat]:checked').value,b=dob(),ids=fx(),other=$('#pother').value.trim(),c=classify(ids,other),files=[...fi.files];
@@ -631,13 +635,14 @@ function bindNewForm(){
     if(errs.length)return;
     const emc=f.querySelector('[name=emcall]:checked');
     if(c.em&&!emc){$('#nferr').textContent='حدّد هل اتصلت بالمستشفى قبل التحويل\nSelect whether you called the hospital ahead';return}
+    let emWhy='';if(c.em&&emc.value==='0'){const ws=$('#emwhys'),wt=$('#emwhyt');emWhy=ws.value==='أخرى'?wt.value.trim():ws.value;if(!emWhy){$('#nferr').textContent='اكتب سبب عدم الاتصال بالمستشفى قبل التحويل\nEnter the reason for not calling the hospital ahead';(ws.value==='أخرى'?wt:ws).classList.add('bad');(ws.value==='أخرى'?wt:ws).focus();return}}
     const dup=pid.dataset.dup?pid.dataset.dup.split('|'):null;
     if(dup&&!c.em&&!f.dataset.dupok){$('#nferr').textContent='للمريضة إحالة مفتوحة في '+dup[0]+' (أرسلها '+dup[1]+'). اضغط إرسال مرة أخرى للتأكيد.\nAn open referral exists for this patient. Press submit again to confirm.';f.dataset.dupok='1';return}
     const btn=$('#nfsub');btn.disabled=true;btn.textContent=files.length?'جارٍ رفع المرفقات…':c.em?'جارٍ التوثيق…':'جارٍ الإرسال…';
     try{
       const up=[];for(const x of files){const u=await assets.upload(x);up.push({path:u.url.slice(3),name:x.name})}
       const doc={...v,ga,dob:b,factors:ids,otherRisk:other,cls:c.cls,amber3:c.amber3,urg:c.urg,risk:CLS[c.cls][0]+' · '+URG[c.urg][0],files:up,facType:(lists.facTypes||{})[me.entity]||'',dispensary:me.entity,doctor:me.name,createdBy:me.id,status:'new',createdAt:Date.now(),appts:[],contacts:[],history:[stamp('أُرسل الطلب من '+me.entity+' · التصنيف '+CLS[c.cls][0]+' · '+URG[c.urg][0])]};
-      if(c.em){doc.kind='em';doc.status='emergency';doc.emCalled=emc.value==='1';doc.emAt=Date.now();doc.history=[stamp('وُثّق تحويل طارئ إلى طوارئ '+v.hospital+' · السبب: '+emFx({factors:ids}).map(id=>FX[id].t).join('، ')+' · اتصال مسبق: '+(doc.emCalled?'نعم':'لا'))]}
+      if(c.em){doc.kind='em';doc.status='emergency';doc.emCalled=emc.value==='1';if(!doc.emCalled)doc.emNoCallWhy=emWhy;doc.emAt=Date.now();doc.history=[stamp('وُثّق تحويل طارئ إلى طوارئ '+v.hospital+' · السبب: '+emFx({factors:ids}).map(id=>FX[id].t).join('، ')+' · اتصال مسبق: '+(doc.emCalled?'نعم':'لا · السبب: '+emWhy))]}
       const {error}=await sb.from('referrals').insert({doc});if(error)throw error;
       await loadRefs();toast(c.em?'وُثّق التحويل إلى طوارئ '+v.hospital:'أُرسل الطلب إلى '+v.hospital);tab='mine';render();
     }catch(err){btn.disabled=false;btn.textContent='إرسال الطلب';toast(err&&err.code==='quota_exceeded'?'امتلأت قاعدة البيانات التجريبية':'لم يُرسل الطلب، حاول مرة أخرى')}
@@ -726,7 +731,7 @@ async function exportCsv(s){
   const M=Math.max(1,...s.map(r=>apptsOf(r).length));
   for(let i=1;i<=M;i++)head.push('موعد '+i,'نتيجة '+i,'وقت التسجيل '+i);
   head.push('مرات الغياب','مرات التواصل','آخر تواصل (الجهة)','آخر تواصل (الوقت)','آخر سبب غياب','سبب الإغلاق');
-  const rows=s.map(r=>{const ap=apptsOf(r),cs=(r.contacts||[]).filter(x=>x.kind!=='emconf'),lc=cs.slice(-1)[0];const pv=(r.prior&&r.prior.visits)||[],dm=dlMet(r);const row=[r.nationalId,r.patientName,r.phone,r.nationality||'',dobTxt(r.dob),ageOf(r)??'',r.dispensary,r.facType||'',r.doctor,r.hospital,r.clinic||'',r.service||'',r.cls?CLS[r.cls][0]+(r.amber3?' (تقييم استشاري)':''):'',r.urg?URG[r.urg][0]:'',riskTxt(r),r.ga,(r.files||[]).length,statusOf(r)[0],fdt(r.createdAt),fdt(r.firstResponseAt),r.cls?fdt(dlOf(r)):'',dm==null?'':dm?'نعم':'لا',r.prior?(r.prior.hasFile?'نعم':'لا'):'',pv.length||'',pv.filter(x=>x.result==='noshow').length||''];
+  const rows=s.map(r=>{const ap=apptsOf(r),cs=(r.contacts||[]).filter(x=>x.kind!=='emconf'),lc=cs.slice(-1)[0];const pv=(r.prior&&r.prior.visits)||[],dm=dlMet(r);const row=[r.nationalId,r.patientName,r.phone,r.nationality||'',dobTxt(r.dob),ageOf(r)??'',r.dispensary,r.facType||'',r.doctor,r.hospital,CLN(r.clinic)||'',CLN(r.service)||'',r.cls?CLS[r.cls][0]+(r.amber3?' (تقييم استشاري)':''):'',r.urg?URG[r.urg][0]:'',riskTxt(r),r.ga,(r.files||[]).length,statusOf(r)[0],fdt(r.createdAt),fdt(r.firstResponseAt),r.cls?fdt(dlOf(r)):'',dm==null?'':dm?'نعم':'لا',r.prior?(r.prior.hasFile?'نعم':'لا'):'',pv.length||'',pv.filter(x=>x.result==='noshow').length||''];
     for(let i=0;i<M;i++){const a=ap[i];row.push(a?a.date+' '+a.time:'',a?res[a.result]||'بانتظار':'',a?fdt(a.markedAt):'')}
     row.push(nsCount(r),cs.length,lc?BY[lc.by]:'',lc?fdt(lc.at):'',lc?lc.reason:'',r.closeReason||'');return row});
   const q=x=>'"'+String(x??'').replace(/"/g,'""')+'"';
@@ -950,7 +955,7 @@ function doAct(act,id){
   if(act==='book'){
     const edit=r.status==='booked',cur=edit?ap[n-1]:null,num=edit?n:n+1,was=cur?cur.date+' '+fmtTime(cur.time):'';
     const askPrior=!edit&&n===0&&!r.prior;
-    const bbg=sheet(head(r,edit?'تأجيل أو تعديل الموعد '+n:'حجز الموعد '+num)+'<p class="meta" style="margin:0">'+esc(r.clinic||lists.clinics[0])+(r.service&&r.service!==r.clinic?' · '+esc(r.service):'')+' · '+esc(r.hospital)+'</p>'+(askPrior?priorFields():'')+(num===1&&r.cls?'<div class="info">الأولوية: <b>'+URG[r.urg||'routine'][0]+'</b> ('+URG[r.urg||'routine'][1]+'). يُفضّل أن يكون الموعد قبل <b>'+esc(fdt(dlOf(r)))+'</b></div>':'')+'<p class="lg" style="margin:0">'+(askPrior?'الموعد الأول (إذا كان لها موعد قائم في المستشفى أدخله هنا)':'الموعد')+'</p>'+apptFields(cur&&cur.date,cur&&cur.time)
+    const bbg=sheet(head(r,edit?'تأجيل أو تعديل الموعد '+n:'حجز الموعد '+num)+'<p class="meta" style="margin:0">'+esc(CLN(r.clinic)||lists.clinics[0])+(r.service&&CLN(r.service)!==CLN(r.clinic)?' · '+esc(CLN(r.service)):'')+' · '+esc(r.hospital)+'</p>'+(askPrior?priorFields():'')+(num===1&&r.cls?'<div class="info">الأولوية: <b>'+URG[r.urg||'routine'][0]+'</b> ('+URG[r.urg||'routine'][1]+'). يُفضّل أن يكون الموعد قبل <b>'+esc(fdt(dlOf(r)))+'</b></div>':'')+'<p class="lg" style="margin:0">'+(askPrior?'الموعد الأول (إذا كان لها موعد قائم في المستشفى أدخله هنا)':'الموعد')+'</p>'+apptFields(cur&&cur.date,cur&&cur.time)
       +(assets?'<div class="fld"><label for="ai">صورة الموعد (اختياري)</label><input type="file" id="ai" accept="image/*"></div>':'')
       +'<label class="check"><input type="checkbox" id="an"><span>تواصلتُ مع المريضة وأبلغتها بالموعد</span></label>'
       +'<div class="fld"><label for="bn">ملاحظات (اختياري)</label><textarea id="bn" placeholder="مثال: طلبت موعدًا صباحيًا، أو تحتاج مرافقة">'+esc(cur&&cur.note||'')+'</textarea></div>',
