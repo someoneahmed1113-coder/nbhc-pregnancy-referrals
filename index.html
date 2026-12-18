@@ -155,6 +155,17 @@ td.n{font-variant-numeric:tabular-nums}
 .sheet h2{margin:0 0 2px;color:var(--brand);font-size:20px}
 .toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:#15508a;color:#fff;padding:10px 18px;border-radius:8px;z-index:30;font-size:15px}
 .loginbox{max-width:440px;margin:0 auto}
+.loginlay{display:flex;flex-wrap:wrap;gap:24px 40px;justify-content:center;align-items:flex-start}
+.loginlay .loginbox{flex:1 1 440px;margin:0}
+.sidecard{flex:0 1 320px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 18px 14px;margin-top:52px}
+.sidecard .tag{display:inline-block;font-size:12px;font-weight:700;color:var(--warn);background:var(--warnbg);border-radius:4px;padding:2px 8px}
+.sidecard h2{margin:10px 0 0;font-size:22px;color:var(--brand)}
+.sidecard .en{margin:0 0 8px;font-size:13px;color:var(--mute);text-align:right}
+.sidecard p{margin:0 0 6px;font-size:14px;line-height:1.7;color:var(--ink)}
+.sidecard .who{color:var(--mute);font-size:13.5px}
+.sidecard .golink{display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;margin:12px 0 8px}
+.sidecard .trpnote{font-size:12.5px;color:var(--mute);margin:0}
+@media (max-width:820px){.sidecard{flex:1 1 440px;max-width:440px;margin-top:0}}
 .demos{display:grid;gap:8px;margin-top:8px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
 .demoacc{display:flex;flex-direction:column;justify-content:center;gap:0;align-items:flex-start;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:48px}
 .demoacc b{color:var(--brand)}
@@ -500,14 +511,16 @@ function bindView(){
 }
 
 /* ---------- login ---------- */
+const TRP_URL='https://someoneahmed1113-coder.github.io/treatment-requests/';
 function loginHtml(){
   return brandHeader()
-  +'<main class="wrap"><div class="loginbox"><h2 class="sec">تسجيل الدخول <span dir="ltr" style="font-weight:400;color:var(--mute);font-size:.8em;margin-inline-start:6px">Login</span></h2><form class="f" id="loginf" novalidate>'
+  +'<main class="wrap"><div class="loginlay"><div class="loginbox"><h2 class="sec">تسجيل الدخول <span dir="ltr" style="font-weight:400;color:var(--mute);font-size:.8em;margin-inline-start:6px">Login</span></h2><form class="f" id="loginf" novalidate>'
   +'<div class="fld"><label for="lu">اسم المستخدم</label><input id="lu" autocomplete="username" autocapitalize="off" spellcheck="false" dir="ltr" style="text-align:right"></div>'
   +'<div class="fld"><label for="lp">الرمز السري</label><input id="lp" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" dir="ltr" style="text-align:right"></div>'
   +'<div class="err" id="lerr" role="alert">'+(kicked?'تغيّر رمزك أو أُوقف حسابك. سجّل الدخول بالرمز الجديد.':'')+'</div><button class="btn wide" type="submit">دخول <span dir="ltr" style="font-weight:400;opacity:.85;margin-inline-start:6px">Log in</span></button></form>'
   +'<div class="welcome"><h2>مرحباً بك في منصة نورا (NORA)</h2><p>البوابة الموحدة لاستقبال وإدارة الإحالات الطبية الواردة من المنشآت الصحية خارج التجمعات إلى منشآت تجمع الحدود الشمالية الصحي.</p><p class="now">متاح حالياً: إحالات <b>الحمل عالي الخطورة</b>، والمنصة مهيأة لإضافة تخصصات أخرى.</p><p class="why"><b>لماذا «نورا»؟</b> الاسم من الأحرف الأولى لعبارة:<span dir="ltr" style="display:block;text-align:left;margin:4px 0">'+acro(BRAND.full)+'</span>ومعناها: بوابة الحدود الشمالية للإحالات الواردة من خارج التجمع.</p><div dir="ltr" class="wen"><b>Welcome to NORA</b><br>'+acro(BRAND.full)+' — The unified portal for managing referrals from non-cluster healthcare facilities to the Northern Borders Health Cluster.</div></div>'
-  +'<p class="demo">الحسابات ينشئها مدير النظام. للدعم الفني: <span dir="ltr">aralenezi@moh.gov.sa</span></p></div></main>';
+  +'<p class="demo">الحسابات ينشئها مدير النظام. للدعم الفني: <span dir="ltr">aralenezi@moh.gov.sa</span></p></div>'
+  +'<aside class="sidecard" aria-label="منصة طلبات العلاج"><span class="tag">تحت الاختبار · <span dir="ltr">Pilot</span></span><h2>طلبات العلاج</h2><p class="en" dir="ltr">Treatment Requests</p><p>دراسة طلبات العلاج من الهيئة الطبية.</p><p class="who">للتنسيق الطبي وقادة المسارات والمستشفيات.</p><a class="btn wide golink" href="'+TRP_URL+'" target="_blank" rel="noopener">الدخول إلى طلبات العلاج <span dir="ltr" style="font-weight:400;opacity:.85;margin-inline-start:6px">Open</span></a><p class="trpnote">منصة مستقلة بحسابات خاصة بها، ولا يعمل فيها حساب نورا.</p></aside></div></main>';
 }
 function bindLogin(){
   const f=$('#loginf');
